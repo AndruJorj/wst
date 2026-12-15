@@ -59,7 +59,7 @@ show "Sum 1 to 10: " + sum(range(1, 10));
 ### Build with the bundled script (Linux/macOS)
 
 ```bash
-git clone https://github.com/<you>/wst.git
+git clone https://github.com/AndruJorj/wst.git
 cd wst
 ./build.sh              # builds ./wst
 ./build.sh test         # builds, then runs the test suite
@@ -107,10 +107,7 @@ Try it against the bundled examples:
 
 ## Project status
 
-Current version: **v0.0.7**. wst has one hard design rule across every release: a
-program that worked on an earlier version keeps working, identically, on every later
-one — new versions only add, they never remove or change existing behavior. See
-[CHANGELOG.md](CHANGELOG.md) for the full version history.
+Current version: **v0.0.7**. See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ## Testing
 
