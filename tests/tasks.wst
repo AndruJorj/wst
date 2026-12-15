@@ -1,0 +1,13 @@
+# Cooperative coroutines: new_task / resume / yield.
+function counter $n {
+    for each $i from 1 to $n {
+        yield $i;
+    }
+    return "done";
+}
+
+$t = new_task("counter", 3);
+show resume($t);
+show resume($t);
+show resume($t);
+show resume($t);

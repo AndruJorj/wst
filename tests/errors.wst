@@ -1,0 +1,11 @@
+# try/catch around a runtime error.
+function safe_divide $a, $b {
+    try {
+        return $a / $b;
+    } catch $e {
+        return "error: " + $e;
+    }
+}
+
+show safe_divide(10, 2);
+show safe_divide(10, 0);

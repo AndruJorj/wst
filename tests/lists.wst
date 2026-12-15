@@ -1,0 +1,7 @@
+# Lists, sorting, and list-building comprehensions.
+$nums = [5, 3, 1, 4, 2];
+show sort($nums);
+show sum($nums);
+show reverse($nums);
+$doubled = for each $n in $nums give $n * 2;
+show $doubled;

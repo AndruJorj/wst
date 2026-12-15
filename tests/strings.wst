@@ -1,0 +1,7 @@
+# Text functions and string interpolation.
+$name = "Grace";
+show fill "Hello, {$name}! You have {length($name)} letters in your name.";
+show uppercase("hello");
+show join(["a", "b", "c"], "-");
+show replace("banana", "a", "o");
+show trim("  padded  ");

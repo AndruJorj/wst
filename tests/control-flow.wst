@@ -1,0 +1,19 @@
+# if/else if/else, for each over a list, and a while loop with increase.
+function classify $n {
+    if $n > 0 {
+        return "positive";
+    } else if $n < 0 {
+        return "negative";
+    }
+    return "zero";
+}
+
+for each $n in [-2, 0, 5] {
+    show classify($n);
+}
+
+$i = 0;
+while $i < 3 {
+    show "tick " + text($i);
+    increase $i;
+}

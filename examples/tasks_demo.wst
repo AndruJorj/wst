@@ -1,0 +1,26 @@
+# Cooperative coroutines: a task that yields Fibonacci numbers, one at a time,
+# forever -- until something decides it has seen enough.
+function fibonacci {
+    $a = 0;
+    $b = 1;
+    while true {
+        yield $a;
+        $next = $a + $b;
+        $a = $b;
+        $b = $next;
+    }
+}
+
+$fib = new_task("fibonacci");
+show collect($fib, 10);
+
+# A task can also be looped over directly: each "for each" round is one yield.
+$fib2 = new_task("fibonacci");
+$count = 0;
+for each $n in $fib2 {
+    show $n;
+    increase $count;
+    if $count >= 5 {
+        stop;
+    }
+}

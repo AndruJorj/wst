@@ -1,0 +1,6 @@
+# The traditional first program.
+show "Hello, waste!";
+
+# Variables start with $, and fill "..." lets you drop values into text with { }.
+$name = "world";
+show fill "Hello again, {$name}!";

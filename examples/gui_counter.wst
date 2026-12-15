@@ -1,0 +1,20 @@
+# A text-mode GUI: a window with a counter, an "Add one" button and a "Quit" button.
+# "Clicking" a button means typing the number shown next to it.
+$count = 0;
+
+<window main>
+    size { width: 400px; }
+    title { text: "Counter"; }
+    body {
+        <text name="display">"Count: 0"</text>
+        <button name="inc">"Add one"
+            on_press: {
+                increase $count;
+                set_text("display", fill "Count: {$count}");
+            }
+        </button>
+        <button name="quit_btn">"Quit"
+            on_press: { close window "main"; }
+        </button>
+    }
+</window>

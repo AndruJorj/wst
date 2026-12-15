@@ -1,0 +1,6 @@
+# Basic arithmetic, operator precedence, and the power/modulo operators.
+show 2 + 3 * 4;
+show (2 + 3) * 4;
+show 2 ^ 10;
+show 7 % 3;
+show 10 / 4;

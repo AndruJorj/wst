@@ -1,0 +1,17 @@
+# A small interactive game: showcases random numbers, ask_number, and while/until.
+$secret = random(1, 100);
+$tries = 0;
+show "I'm thinking of a number from 1 to 100.";
+
+while true {
+    $guess = ask_number("Your guess: ");
+    increase $tries;
+    if $guess == $secret {
+        show fill "That's it! You got it in {$tries} tries.";
+        stop;
+    } else if $guess < $secret {
+        show "Too low.";
+    } else {
+        show "Too high.";
+    }
+}
