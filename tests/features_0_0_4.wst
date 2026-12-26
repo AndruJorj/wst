@@ -1,0 +1,129 @@
+use "examples/helpers.wst";
+show shout("hi"), $loaded;
+
+# unless / until / increase / decrease / %= ^=
+unless 1 > 2 { show "unless ok"; } else { show "bad"; }
+$n = 0;
+until $n >= 3 { increase $n; }
+show $n;
+decrease $n by 2; show $n;
+$m = 17; $m %= 5; show $m;  $m ^= 3; show $m;
+
+# counting loops
+for each $i from 1 to 5 by 2 { show_inline $i, ""; }
+show;
+for each $i from 3 to 1 { show_inline $i, ""; }
+show;
+
+# choose
+function describe $d {
+    choose $d {
+        when "sat", "sun" { return "weekend"; }
+        when "fri" { return "almost"; }
+        otherwise { return "weekday"; }
+    }
+}
+show describe("sun"), describe("fri"), describe("mon");
+
+# default params + conditional expression
+function greet $name, $greeting = "Hello", $mark = if $greeting == "Hello" then "!" else "." {
+    return $greeting + ", " + $name + $mark;
+}
+show greet("Ann"), greet("Bo", "Yo");
+function fact $n { return if $n <= 1 then 1 else $n * fact($n - 1); }
+show fact(10);
+
+# insert
+$l = [1, 3]; insert 2 into $l at 2; insert 9 into $l; insert 0 into $l at 1; show $l;
+
+# library
+function double $x { return $x * 2; }
+function big $x { return $x > 4; }
+function plus $a, $b { return $a + $b; }
+show map([1,2,3], "double"), filter([1,5,9], "big"), reduce([1,2,3,4], "plus"), call("plus", 2, 3);
+show sort_by([{n: "b"; a: 2}, {n: "a"; a: 1}], "n");
+show first([7,8]), last("abc"), unique([1,1,2,1,3]), count("banana", "an"), is_empty([]);
+show merge({a: 1}, {b: 2}), pairs({x: 1});
+show capitalize("hello"), pad_left(5, 3, "0"), pad_right("ab", 4, "."), "|";
+show lines("a\nb\n"), words("  the quick  fox "), char_code("A"), char_from(66);
+show clamp(15, 0, 10), sign(-4), product([2,3,4]), fixed(19.5, 2), fixed(2, 0);
+show function_exists("map"), function_exists("nope");
+try { insert 1 into $l at 99; } catch { show "caught:", $error; }
+try { show greet(); } catch { show "caught:", $error; }
+$name = "Ana"; $items = ["a", "b"]; $d = {city: "Oslo"; n: 3}; $price = 19.5; $qty = 3;
+show fill "Hello, {$name}! You have {length($items)} items.";
+show fill "Total: { fixed($price * $qty, 2) } in {$d.city}, n={ $d.n + 1 }, list={$items}";
+show fill "Spaced { $name } and braces \{literal\} and { uppercase(\"x}y\") }";
+show fill "no braces at all", fill "";
+show fill "multi
+line {$name}";
+function tag $s { return "<" + $s + ">"; }
+show fill "nested call {tag(\"b\")} and { if $qty > 2 then \"many\" else \"few\" }";
+show "plain {$name} stays literal";
+$greeting = fill "Hi {$name}" + "!"; show $greeting;
+try { show fill "bad {$missing}"; } catch { show "caught:", $error; }
+$nums = [1, 2, 3, 4, 5, 6];
+show for each $n in $nums give $n * 10;
+show for each $n in $nums where $n % 2 == 0;
+show for each $n in $nums where $n > 2 give $n ^ 2;
+show for each $i from 1 to 9 by 2 give $i;
+show for each $i from 3 to 1 give $i;
+show for each $c in "abc" give uppercase($c);
+$people = [{name: "A"; age: 30}, {name: "B"; age: 12}];
+show for each $p in $people where $p.age >= 18 give $p.name;
+$n = "keep me"; $r = for each $n in [1, 2] give $n; show $n, $r;     # loop variable is restored
+function f { $q = for each $n in [7, 8] give $n + 1; return $q; }
+$n = 99; show f(), $n;
+for each $x in $nums where $x % 3 == 0 { show "div3:", $x; }
+for each $i from 1 to 3 where $i != 2 { show "i =", $i; }
+$total = 0; for each $i from 1 to 3000000 { $total += 1; } show $total;
+function say $x { show "say", $x; } each([1, 2], "say");
+function big $x { return $x > 4; }
+show any([1, 5], "big"), all([1, 5], "big"), take([1,2,3], 2), drop("hello", 2), zip([1,2],["a","b"]), numbered(["x","y"]), flatten([[1,2],[3],4]);
+try { for each $i from 1 to 2.5 { } } catch { show "caught:", $error; }
+try { for each $i from 1 to 3 by 0 { } } catch { show "caught:", $error; }
+function counter $n { for each $i from 1 to $n { yield $i; } return "done counting"; }
+$t = new_task("counter", 3);
+show type_of($t), $t, task_status($t);
+show resume($t), resume($t), task_status($t);
+show resume($t), task_status($t), resume($t), task_done($t);
+try { resume($t); } catch { show "caught:", $error; }
+
+# generator + for each
+$g = new_task("counter", 4);
+for each $x in $g { show "got", $x; }
+show collect(new_task("counter", 5), 2), collect(new_task("counter", 3));
+show for each $v in new_task("counter", 3) give $v * 100;
+
+# two-way: values sent into a task
+function adder { $sum = 0; while true { $got = yield $sum; if $got == nothing { return $sum; } $sum += $got; } }
+$a = new_task("adder");
+resume($a); resume($a, 5); show resume($a, 10);
+
+# round-robin: tasks take turns
+function worker $name, $steps {
+    for each $i from 1 to $steps { show $name, "step", $i; yield; }
+    return $name + " finished";
+}
+show run_all([new_task("worker", "A", 2), new_task("worker", "B", 3)]);
+
+# errors cross the boundary and are catchable
+function boom { yield 1; throw "exploded"; }
+$b = new_task("boom"); resume($b);
+try { resume($b); } catch { show "caught:", $error, task_status($b); }
+try { yield 1; } catch { show "caught:", $error; }
+try { resume(5); } catch { show "caught:", $error; }
+
+# a task resuming another task (nesting), and self-resume
+function inner { yield "i1"; return "i2"; }
+function outer { $x = new_task("inner"); yield resume($x); return resume($x); }
+$o = new_task("outer"); show resume($o), resume($o);
+
+# deep recursion inside a task is stopped politely, not a crash
+function deep $n { return deep($n + 1); }
+try { resume(new_task("deep", 1)); } catch { show "deep:", substring($error, 1, 40); }
+
+# tasks left paused at the end must not hang the program
+$p1 = new_task("counter", 10); resume($p1);
+$p2 = new_task("worker", "Z", 5); resume($p2);
+show "main ends";

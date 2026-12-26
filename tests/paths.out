@@ -1,0 +1,33 @@
+a/b a/b a/b a/b/c.txt
+[] a b /x 1/2
+[a] [a]
+--- file_name
+[a/b/c.txt] [c.txt]
+[c.txt] [c.txt]
+[a/b/] [b]
+[/] []
+[] []
+[a/b//] [b]
+[/a] [a]
+[dir.d/] [dir.d]
+--- folder_of
+[a/b/c.txt] [a/b]
+[c.txt] []
+[/c.txt] [/]
+[a/b/] [a]
+[a//b] [a]
+[/] [/]
+[] []
+[a/] []
+--- file_extension
+[a.txt] [txt]
+[archive.tar.gz] [gz]
+[noext] []
+[.profile] []
+[a/b.d/c] []
+[name.] []
+[dir.d/] [d]
+[x/.hidden.txt] [txt]
+[] []
+caught: 'file_name' needs 1 argument(s), but got 0.
+caught: 'join_path' needs at least 1 argument(s), but got 0.

@@ -1,0 +1,486 @@
+@@ fn-ask | ask | io | 0.0.1
+SUM: Prints an optional prompt and reads one line typed by the user.
+SYN: ask()
+SYN: ask(prompt)
+PAR: prompt | text | Optional. Printed before waiting for input. Other types are converted to text.
+RET: text without the line break
+DES: If the input has ended (end of file), the program stops with exit status 1 and the message `(The input ended, so the program stopped.)` is printed to the error output.
+EX: Reading a name
+$name = ask("Name? ");
+show "Hello, " + $name;
+IN: Alex
+EX: The input has ended
+$x = ask("Value? ");
+FAIL:
+SEE: fn-ask_number fn-get_key fn-show_inline
+
+@@ fn-ask_number | ask_number | io | 0.0.2
+SUM: Asks for a number and repeats the question until a valid number is typed.
+SYN: ask_number()
+SYN: ask_number(prompt)
+PAR: prompt | text | Optional. Printed before each attempt.
+RET: number
+DES: After an invalid entry, `Please type a number.` is printed and the prompt is shown again. If the input ends, the program stops as with [[fn-ask]].
+EX: A wrong entry, then a valid one
+$n = ask_number("Age: ");
+show $n + 1;
+IN: abc
+IN: 41
+SEE: fn-ask fn-number
+
+@@ fn-show_inline | show_inline | io | 0.0.2
+SUM: Prints values without a line break at the end.
+SYN: show_inline(value, ...)
+PAR: value | any | Zero or more values, separated by one space when printed.
+RET: nothing
+EX: Two prints on one line
+show_inline "a";
+show_inline "b";
+show;
+SEE: st-show
+
+@@ fn-read_lines | read_lines | io | 0.0.2
+SUM: Reads a file and gives its lines as a list.
+SYN: read_lines(path)
+PAR: path | text | The file name.
+RET: list of text
+DES: A line break at the end of the file does not create an extra empty line. `\r\n` is treated as one line break.
+EX: Reading lines
+write "one\ntwo\n" to file "f.txt";
+show read_lines("f.txt");
+ERR: A file that does not exist
+show read_lines("missing.txt");
+SEE: ex-read-file fn-lines
+
+@@ fn-file_exists | file_exists | io | 0.0.1
+SUM: Tests whether a file can be opened for reading.
+SYN: file_exists(path)
+PAR: path | text | The file name.
+RET: boolean
+EX: Before and after writing
+show file_exists("new.txt");
+write "x" to file "new.txt";
+show file_exists("new.txt");
+SEE: fn-delete_file st-write
+
+@@ fn-delete_file | delete_file | io | 0.0.1
+SUM: Deletes a file.
+SYN: delete_file(path)
+PAR: path | text | The file name.
+RET: nothing
+EX: Deleting
+write "x" to file "gone.txt";
+delete_file("gone.txt");
+show file_exists("gone.txt");
+ERR: A file that does not exist
+delete_file("missing.txt");
+SEE: fn-file_exists
+
+@@ fn-current_date | current_date | io | 0.0.1
+SUM: Gives today's date as text in the form `YYYY-MM-DD`.
+SYN: current_date()
+RET: text
+EX: Showing the date
+VAR:
+show current_date();
+SEE: fn-current_time fn-timestamp
+
+@@ fn-current_time | current_time | io | 0.0.1
+SUM: Gives the current date and time as text in the form `YYYY-MM-DD HH:MM:SS`.
+SYN: current_time()
+RET: text
+EX: Showing the time
+VAR:
+show current_time();
+SEE: fn-current_date fn-timestamp
+
+@@ fn-timestamp | timestamp | io | 0.0.1
+SUM: Gives the number of seconds since 1 January 1970 (UTC).
+SYN: timestamp()
+RET: number
+EX: Showing the timestamp
+VAR:
+show timestamp();
+SEE: fn-milliseconds fn-current_time
+
+@@ fn-milliseconds | milliseconds | io | 0.0.5
+SUM: Gives the number of milliseconds since the program started.
+SYN: milliseconds()
+RET: number
+DES: The value only increases. Subtract two readings to measure how much time has passed.
+EX: Measuring a pause
+$start = milliseconds();
+wait(0.2);
+show milliseconds() - $start >= 200;
+SEE: fn-wait fn-timestamp fn-get_key
+
+@@ fn-environment | environment | io | 0.0.1
+SUM: Gives the value of an environment variable.
+SYN: environment(name)
+PAR: name | text | The variable name.
+RET: text
+DES: An environment variable that is not set gives empty text.
+EX: A variable that is not set
+show "[" + environment("WST_DOC_UNSET_VARIABLE") + "]";
+SEE: fn-ask
+
+@@ fn-wait | wait | io | 0.0.1
+SUM: Pauses the program for a number of seconds.
+SYN: wait(seconds)
+PAR: seconds | number | How long to wait. Decimals are allowed.
+RET: nothing
+EX: A short pause
+wait(0.1);
+show "done";
+SEE: fn-milliseconds fn-get_key
+
+@@ fn-quit | quit | io | 0.0.1
+SUM: Ends the program.
+SYN: quit()
+SYN: quit(code)
+PAR: code | number | Optional. The exit status. Default: 0.
+RET: does not return
+DES: `quit` is not an error, so a `try` block does not catch it. Terminal changes made by [[fn-fullscreen]] and [[fn-instant_keys]] are undone.
+EX: Quitting with a status
+show "before";
+quit(3);
+show "after";
+FAIL:
+SEE: exit-codes st-try task-quit
+
+@@ fn-get_input | get_input | guifn | 0.0.1
+SUM: Gives the text typed into a window input.
+SYN: get_input(name)
+PAR: name | text | The `name` of the input.
+RET: text
+DES: An input that has had no text typed gives empty text.
+EX: Reading an input that is empty
+show "[" + get_input("who") + "]";
+SEE: fn-set_input tag-input
+
+@@ fn-set_input | set_input | guifn | 0.0.1
+SUM: Sets the text of a window input.
+SYN: set_input(name, text)
+PAR: name | text | The `name` of the input.
+PAR: text | text | The new text.
+RET: nothing
+EX: Setting and reading
+set_input("who", "Sam");
+show get_input("who");
+SEE: fn-get_input tag-input
+
+@@ fn-set_text | set_text | guifn | 0.0.1
+SUM: Changes the caption of a button, the text of a `<text>` element, or the label of an input.
+SYN: set_text(name, text)
+PAR: name | text | The `name` of the element.
+PAR: text | text | The new text.
+RET: nothing
+EX: Changing a text element when a button is pressed
+<window main>
+    body {
+        <text name="msg">
+            before
+        </text>
+        <button>
+            text: "Change";
+            on_press: set_text("msg", "after");
+        </button>
+    }
+</window>
+IN: 1
+IN: q
+SEE: tag-text tag-button gui-attr-name
+
+@@ fn-new_task | new_task | taskfn | 0.0.4
+SUM: Creates a task from a function. The function does not start running yet.
+SYN: new_task(name)
+SYN: new_task(name, argument, ...)
+PAR: name | text | The name of a function.
+PAR: argument | any | Arguments for the function.
+RET: task
+DES: The task starts when it is first resumed with [[fn-resume]] or used in a loop.
+EX: Creating a task
+function f { yield 1; }
+$t = new_task("f");
+show task_status($t);
+ERR: A function that does not exist
+new_task("nope");
+SEE: fn-resume fn-yield type-task
+
+@@ fn-resume | resume | taskfn | 0.0.4
+SUM: Runs a task until its next `yield` or until its function returns.
+SYN: resume(task)
+SYN: resume(task, value)
+PAR: task | task | The task.
+PAR: value | any | Optional. Becomes the result of the `yield` where the task is paused.
+RET: the yielded value, or the value returned by the function
+EX: Resuming
+function f { yield "one"; yield "two"; }
+$t = new_task("f");
+show resume($t);
+show resume($t);
+ERR: Not a task
+resume(5);
+SEE: fn-yield fn-new_task task-send-value task-resume-finished
+
+@@ fn-yield | yield | taskfn | 0.0.4
+SUM: Pauses the current task and hands a value to the code that resumed it.
+SYN: yield value;
+SYN: yield(value)
+SYN: yield;
+PAR: value | any | Optional. Default: nothing.
+RET: the value given to the next `resume`
+EX: Yielding
+function f { yield "paused"; show "continued"; }
+$t = new_task("f");
+show resume($t);
+resume($t);
+ERR: Used outside a task
+yield 1;
+SEE: ex-yield fn-resume
+
+@@ fn-task_done | task_done | taskfn | 0.0.4
+SUM: Tests whether a task has finished.
+SYN: task_done(task)
+PAR: task | task | The task.
+RET: boolean
+EX: Before and after the last resume
+function f { return 1; }
+$t = new_task("f");
+show task_done($t);
+resume($t);
+show task_done($t);
+SEE: fn-task_status
+
+@@ fn-task_status | task_status | taskfn | 0.0.4
+SUM: Gives the state of a task as text.
+SYN: task_status(task)
+PAR: task | task | The task.
+RET: text: `ready`, `waiting`, `running`, `finished` or `failed`
+EX: A new task
+function f { yield 1; }
+show task_status(new_task("f"));
+SEE: task-states fn-task_done
+
+@@ fn-collect | collect | taskfn | 0.0.4
+SUM: Resumes a task repeatedly and gives a list of the values it yields.
+SYN: collect(task)
+SYN: collect(task, count)
+PAR: task | task | The task.
+PAR: count | number | Optional. Stop after this many values. Default: until the task finishes.
+RET: list
+EX: All values
+function three { yield 1; yield 2; yield 3; }
+show collect(new_task("three"));
+EX: The first two values
+function three { yield 1; yield 2; yield 3; }
+show collect(new_task("three"), 2);
+SEE: for-each-task fn-resume
+
+@@ fn-run_all | run_all | taskfn | 0.0.4
+SUM: Runs several tasks in turns until all have finished.
+SYN: run_all(tasks)
+PAR: tasks | list | A list of tasks.
+RET: list of the value returned by each task function
+DES: Each task is resumed once per round, in list order, until it finishes.
+EX: Two tasks taking turns
+function worker $name { show $name, "1"; yield; show $name, "2"; return $name + " done"; }
+show run_all([new_task("worker", "A"), new_task("worker", "B")]);
+SEE: fn-resume fn-collect
+
+@@ fn-instant_keys | instant_keys | term | 0.0.5
+SUM: Turns instant key input on or off.
+SYN: instant_keys(on)
+PAR: on | boolean | `true` to receive keys as soon as they are pressed, without Enter and without echo. `false` to return to normal.
+RET: nothing
+DES: Ctrl+C still stops the program. The previous terminal settings are restored when the program ends, including after an error or `quit`. If the input is not a terminal, the call does nothing.
+EX: Switching on and off
+instant_keys(true);
+show "keys are instant";
+instant_keys(false);
+SEE: fn-get_key fn-fullscreen
+
+@@ fn-get_key | get_key | term | 0.0.5
+SUM: Waits for a key and gives its name.
+SYN: get_key()
+SYN: get_key(seconds)
+PAR: seconds | number | Optional. The longest time to wait. Default: wait without limit.
+RET: text: the key name, or empty text if no key was pressed in time
+DES: Key names are listed in the Key Names section. If the input ends, the program stops with exit status 1.
+EX: Reading one key
+RAWIN: a
+show get_key();
+EX: Waiting at most 0.05 seconds
+NORUN:
+$k = get_key(0.05);
+if $k == "" { show "no key"; }
+SEE: key-character key-up fn-instant_keys fn-milliseconds
+
+@@ fn-is_terminal | is_terminal | term | 0.0.5
+SUM: Tests whether input and output are both a terminal.
+SYN: is_terminal()
+RET: boolean
+EX: Run without a terminal
+show is_terminal();
+SEE: fn-terminal_size
+
+@@ fn-terminal_size | terminal_size | term | 0.0.5
+SUM: Gives the size of the terminal window.
+SYN: terminal_size()
+RET: dictionary with the keys `width` and `height`, in characters
+DES: If the size cannot be read, the `COLUMNS` and `LINES` environment variables are used, then 80 by 24.
+EX: A terminal of 40 by 10
+SIZE: 40x10
+show terminal_size();
+SEE: fn-is_terminal fn-clear_screen
+
+@@ fn-fullscreen | fullscreen | term | 0.0.5
+SUM: Switches to a separate full screen, hides the cursor and turns on instant keys, or undoes all three.
+SYN: fullscreen(on)
+PAR: on | boolean | `true` to enter, `false` to leave.
+RET: nothing
+DES: When the program ends normally, after an error, after `quit`, or when Ctrl+C is pressed, the original screen, the cursor and the key settings are restored.
+EX: Entering and leaving
+fullscreen(true);
+fullscreen(false);
+SEE: fn-instant_keys fn-hide_cursor fn-draw_screen
+
+@@ fn-hide_cursor | hide_cursor | term | 0.0.5
+SUM: Hides the text cursor.
+SYN: hide_cursor()
+RET: nothing
+DES: The cursor is shown again when the program ends.
+EX: Hiding the cursor
+hide_cursor();
+SEE: fn-show_cursor fn-fullscreen
+
+@@ fn-show_cursor | show_cursor | term | 0.0.5
+SUM: Shows the text cursor.
+SYN: show_cursor()
+RET: nothing
+EX: Showing the cursor
+show_cursor();
+SEE: fn-hide_cursor
+
+@@ fn-bell | bell | term | 0.0.5
+SUM: Sends the terminal bell character.
+SYN: bell()
+RET: nothing
+EX: Ringing the bell
+bell();
+SEE: fn-fullscreen
+
+@@ fn-paint | paint | term | 0.0.5
+SUM: Gives a text wrapped in the codes that show it in a style.
+SYN: paint(text, style)
+PAR: text | any | The text. Other types are converted to text.
+PAR: style | text | Style words such as `"bold red on blue"`. See the Style Words section.
+RET: text
+DES: The result ends with a reset code. An empty style gives the text unchanged. `\e` below stands for the escape character.
+EX: Bold red text on blue
+show paint("hi", "bold red on blue");
+EX: No style
+show paint("hi", "plain");
+ERR: An unknown style word
+show paint("hi", "chartreuse");
+SEE: style-multiple style-on fn-put
+
+@@ fn-cursor_to | cursor_to | term | 0.0.5
+SUM: Gives the codes that move the cursor to a column and row.
+SYN: cursor_to(x, y)
+PAR: x | number | The column. 1 is the leftmost.
+PAR: y | number | The row. 1 is the top.
+RET: text
+EX: Column 3, row 2
+show cursor_to(3, 2);
+ERR: Position 0
+show cursor_to(0, 1);
+SEE: fn-paint fn-put
+
+@@ fn-clear_screen | clear_screen | term | 0.0.5
+SUM: Empties the drawing screen. Nothing is shown until [[fn-draw_screen]] is called.
+SYN: clear_screen()
+SYN: clear_screen(style)
+PAR: style | text | Optional. A style for every cell, such as `"on blue"`.
+RET: nothing
+EX: Clearing, drawing one character
+SIZE: 4x1
+clear_screen();
+put(2, 1, "x");
+draw_screen();
+SEE: fn-put fn-draw_screen
+
+@@ fn-put | put | term | 0.0.5
+SUM: Puts text on the drawing screen at a column and row.
+SYN: put(x, y, text)
+SYN: put(x, y, text, style)
+PAR: x | number | The column of the first character. 1 is the leftmost.
+PAR: y | number | The row. 1 is the top.
+PAR: text | any | What to draw. A line break moves to the next row, at column x.
+PAR: style | text | Optional. Style words.
+RET: nothing
+DES: Parts outside the screen are ignored. Nothing is shown until [[fn-draw_screen]] is called.
+EX: Drawing in red
+SIZE: 5x1
+clear_screen();
+put(1, 1, "ab", "red");
+draw_screen();
+SEE: fn-fill_box fn-box fn-draw_screen
+
+@@ fn-fill_box | fill_box | term | 0.0.5
+SUM: Fills a rectangle of the drawing screen with one character.
+SYN: fill_box(x, y, width, height)
+SYN: fill_box(x, y, width, height, character)
+SYN: fill_box(x, y, width, height, character, style)
+PAR: x | number | The column of the left edge.
+PAR: y | number | The row of the top edge.
+PAR: width | number | Columns.
+PAR: height | number | Rows.
+PAR: character | text | Optional. Default: a space.
+PAR: style | text | Optional. Style words.
+RET: nothing
+EX: A row of three hash signs
+SIZE: 5x1
+clear_screen();
+fill_box(2, 1, 3, 1, "#");
+draw_screen();
+SEE: fn-box fn-put
+
+@@ fn-box | box | term | 0.0.5
+SUM: Draws the outline of a rectangle with `+`, `-` and `|` on the drawing screen.
+SYN: box(x, y, width, height)
+SYN: box(x, y, width, height, style)
+PAR: x | number | The column of the left edge.
+PAR: y | number | The row of the top edge.
+PAR: width | number | Columns, at least 2.
+PAR: height | number | Rows, at least 2.
+PAR: style | text | Optional. Style words.
+RET: nothing
+EX: A box of 4 by 3
+SIZE: 4x3
+clear_screen();
+box(1, 1, 4, 3);
+draw_screen();
+ERR: Too small
+box(1, 1, 1, 1);
+SEE: fn-fill_box fn-put
+
+@@ fn-draw_screen | draw_screen | term | 0.0.5
+SUM: Shows the drawing screen on the terminal in one write.
+SYN: draw_screen()
+RET: nothing
+DES: Only the cells that changed since the previous call are sent, so a second call with nothing changed sends nothing. The drawing screen has the size of the terminal.
+DES: When the program ends, the cursor is moved to the bottom row so the shell prompt appears below the picture.
+EX: A first draw sends every cell
+SIZE: 3x1
+clear_screen();
+put(1, 1, "ab");
+draw_screen();
+EX: A second draw sends only the change
+SIZE: 3x1
+clear_screen();
+put(1, 1, "ab");
+draw_screen();
+put(3, 1, "c");
+draw_screen();
+SEE: fn-clear_screen fn-put fn-fullscreen

@@ -1,0 +1,11 @@
+# read_line() until the input is finished
+$count = 0;
+while true {
+    $line = read_line();
+    if $line == nothing { stop; }
+    $count += 1;
+    show $count + ":", "[" + $line + "]";
+}
+show "total", $count;
+show read_line() == nothing;
+show "[" + read_input() + "]";

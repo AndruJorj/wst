@@ -1,0 +1,6 @@
+show "out 1";
+show_error "to the error stream", 42;
+show "out 2";
+show_error;
+show_error("a", "b");
+show "out 3";

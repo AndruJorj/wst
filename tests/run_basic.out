@@ -1,0 +1,17 @@
+["output", "errors", "status", "ok"]
+[hello
+] [] 0 true
+3 false []
+[] [oops
+] 2 false
+[out
+] [err
+]
+A B  C
+
+3
+
+127 false true
+137
+[] true
+ok: fine

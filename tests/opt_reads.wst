@@ -1,0 +1,77 @@
+# The read-only library functions must behave the same for every kind of value, including their errors.
+$list = [3, "x", [1, 2], {a: 1}];
+$text = "hello world";
+$dict = {a: 1; b: [5, 6]; c: "see"; d: nothing;};
+$num = 42;
+$none = nothing;
+$empty_list = [];
+$empty_text = "";
+$empty_dict = {};
+
+show length($list), length($text), length($dict), length($empty_list), length($empty_text), length($empty_dict);
+try { show length($num); } catch { show "caught:", $error; }
+try { show length($none); } catch { show "caught:", $error; }
+try { show length(); } catch { show "caught:", $error; }
+try { show length(1, 2); } catch { show "caught:", $error; }
+
+show is_empty($list), is_empty($text), is_empty($dict), is_empty($empty_list), is_empty($empty_text), is_empty($empty_dict), is_empty($none);
+try { show is_empty($num); } catch { show "caught:", $error; }
+try { show is_empty(true); } catch { show "caught:", $error; }
+
+show contains($list, 3), contains($list, "x"), contains($list, [1, 2]), contains($list, {a: 1}), contains($list, 99);
+show contains($text, "wor"), contains($text, ""), contains($text, "xyz"), contains($text, 5);
+show contains($dict, "a"), contains($dict, "d"), contains($dict, "zzz"), contains($dict, 1);
+try { show contains($num, 4); } catch { show "caught:", $error; }
+try { show contains($none, 4); } catch { show "caught:", $error; }
+
+show first($list), first($text), last($list), last($text), first($dict.b), last($dict.b);
+try { show first($empty_list); } catch { show "caught:", $error; }
+try { show last($empty_text); } catch { show "caught:", $error; }
+try { show first($num); } catch { show "caught:", $error; }
+try { show last($dict); } catch { show "caught:", $error; }
+
+show count($list, 3), count($text, "o"), count($text, "l"), count([1, 1, 2, 1], 1), count("aaaa", "aa");
+try { show count($text, ""); } catch { show "caught:", $error; }
+try { show count($num, 1); } catch { show "caught:", $error; }
+try { show count($dict, "a"); } catch { show "caught:", $error; }
+
+show find($list, "x"), find($list, 99), find($text, "wor"), find($text, "zzz"), find([1, 2, 3], 3);
+try { show find($num, 1); } catch { show "caught:", $error; }
+try { show find($dict, "a"); } catch { show "caught:", $error; }
+
+show get_or($dict, "a", "dflt"), get_or($dict, "zz", "dflt"), get_or($dict, "d", "dflt"), get_or($list, 2, "dflt"), get_or($list, 9, "dflt"), get_or($list, 0, "dflt"), get_or($list, -1, "dflt");
+try { show get_or($text, 1, 2); } catch { show "caught:", $error; }
+try { show get_or($list, "a", 2); } catch { show "caught:", $error; }
+try { show get_or($list, 1.5, 2); } catch { show "caught:", $error; }
+
+# arguments that are expressions, not just variables
+show length([1, 2, 3]), length("a" + "bc"), length($list + [1]), contains($dict.b, 6), first($list[3]), last($dict["b"]), length($dict.b);
+show length(for each $i from 1 to 5 give $i), contains(keys($dict), "c"), first(split("a,b,c", ",")), length(read_lines("tests/opt_reads.wst")) > 10;
+$nested = [[1, 2, 3], [4, 5]];
+show length($nested[1]), last($nested[2]), contains($nested[1], 3), find($nested[2], 5), count($nested[1], 2), is_empty($nested[2]);
+$s = "abcdef";
+show length($s[2]), first($s), last($s);
+try { show length($s[20]); } catch { show "caught:", $error; }
+try { show length($nope); } catch { show "caught:", $error; }
+
+# the container is read before later arguments run (a later argument may change the variable)
+$grow = [1, 2, 3];
+function add_four { add 4 to $grow; return 4; }
+show contains($grow, add_four()), $grow;
+$grow = [1, 2, 3];
+show length($grow) + add_four(), $grow;
+$grow = [1, 2, 3];
+function add_five { add 5 to $grow; return "fallback"; }
+show get_or($grow, 4, add_five()), $grow;
+$grow = [1, 2, 3];
+function replace_all { global $grow; $grow = "replaced"; return 1; }
+show find($grow, replace_all()), $grow;
+
+# a left operand is read before the right one runs
+$x = 10;
+function bump_x { $x += 5; return 1; }
+show $x + bump_x(), $x;
+$x = 10;
+show $x - bump_x(), $x;
+$x = 10;
+show $x < bump_x(), $x;

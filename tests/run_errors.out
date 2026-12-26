@@ -1,0 +1,10 @@
+caught: 'run' needs a command to run, but the text is empty.
+caught: 'run' needs a command to run, but the text is empty.
+caught: 'run' needs a list with at least the program name in it.
+caught: 'run' needs a program name as the first item of the list.
+caught: 'run' needs text such as "ls -l", or a list such as ["ls", "-l"], but got a number.
+caught: 'run' needs text such as "ls -l", or a list such as ["ls", "-l"], but got a dictionary.
+caught: 'run' needs 1 to 2 argument(s), but got 0.
+caught: 'run' needs 1 to 2 argument(s), but got 3.
+caught: 'run_live' needs a command to run, but the text is empty.
+caught: 'run_live' needs text such as "ls -l", or a list such as ["ls", "-l"], but got a nothing.

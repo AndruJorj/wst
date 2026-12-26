@@ -23,8 +23,9 @@ fi
 
 echo "Building wst with $CXX_BIN ..."
 "$CXX_BIN" -std=c++17 -O2 -Wall -pthread -Isrc \
-  src/value.cpp src/lexer.cpp src/parser.cpp src/interpreter.cpp \
-  src/builtins.cpp src/terminal.cpp src/system.cpp src/gui.cpp src/main.cpp \
+  src/value.cpp src/lexer.cpp src/parser.cpp src/resolve.cpp src/transaction.cpp src/interpreter.cpp \
+  src/builtins.cpp src/terminal.cpp src/system.cpp src/gui.cpp \
+  src/codec.cpp src/format.cpp src/main.cpp \
   -o wst
 echo "Done. Try:  ./wst examples/hello.wst"
 

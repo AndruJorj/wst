@@ -1,0 +1,3 @@
+before
+Error on line 3: Assertion failed: Health must not be negative (the test was: $health >= 0)
+    3 | assert $health >= 0, "Health must not be negative";

@@ -1,0 +1,9 @@
+# set_exit_status() then quit() with no number uses it; quit(n) wins; range is checked
+try { set_exit_status(256); } catch { show "caught:", $error; }
+try { set_exit_status(-1); } catch { show "caught:", $error; }
+try { set_exit_status(1.5); } catch { show "caught:", $error; }
+try { set_exit_status("x"); } catch { show "caught:", $error; }
+set_exit_status(7);
+show "before quit";
+quit();
+show "never shown";

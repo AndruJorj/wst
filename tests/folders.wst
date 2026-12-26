@@ -1,0 +1,100 @@
+# folders and file information (works inside tests/_scratch, which it creates and removes itself)
+$root = "tests/_scratch";
+function clean_up {
+    # remove anything left behind by an earlier failed run
+    global $root;
+    if is_folder($root) {
+        for each $n in list_files($root) {
+            $p = join_path($root, $n);
+            if is_folder($p) { try { delete_folder($p); } catch { } } else { delete_file($p); }
+        }
+        try { delete_folder($root); } catch { }
+    }
+}
+clean_up();
+
+show "--- make_folder";
+show path_exists($root), is_folder($root), is_file($root);
+make_folder($root);
+show path_exists($root), is_folder($root), is_file($root);
+make_folder($root);                                  # already there: fine
+make_folder(join_path($root, "sub", "deep"));        # parents are made too
+show is_folder(join_path($root, "sub")), is_folder(join_path($root, "sub", "deep"));
+
+show "--- files";
+write "hello" to file join_path($root, "b.txt");
+write "" to file join_path($root, "a.txt");
+write "x\ny\n" to file join_path($root, ".hidden");
+show list_files($root);
+show list_files(join_path($root, "sub"));
+show list_files(join_path($root, "sub", "deep"));
+show "--- is_file / is_folder / path_exists";
+$b = join_path($root, "b.txt");
+show is_file($b), is_folder($b), path_exists($b);
+show is_file("tests/no_such_thing"), is_folder("tests/no_such_thing"), path_exists("tests/no_such_thing");
+show is_file(5), is_folder(""), path_exists("");
+
+show "--- file_size";
+show file_size($b), file_size(join_path($root, "a.txt")), file_size(join_path($root, ".hidden"));
+try { file_size($root); } catch { show "caught:", $error; }
+try { file_size("tests/no_such_thing"); } catch { show "caught:", $error; }
+
+show "--- file_modified";
+$t = file_modified($b);
+show type_of($t), $t > 1000000000, abs(timestamp() - $t) < 120, $t == floor($t);
+show file_modified($root) > 1000000000;
+try { file_modified("tests/no_such_thing"); } catch { show "caught:", $error; }
+
+show "--- copy_file";
+$c = join_path($root, "copy.txt");
+copy_file($b, $c);
+show read file $c, file_size($c);
+write "different" to file $c;
+copy_file($b, $c);                                   # overwrites
+show read file $c;
+try { copy_file(join_path($root, "sub"), $c); } catch { show "caught:", $error; }
+try { copy_file("tests/no_such_thing", $c); } catch { show "caught:", $error; }
+try { copy_file($b, join_path($root, "no_such_folder", "x.txt")); } catch { show "caught:", $error; }
+
+show "--- rename_file";
+rename_file($c, join_path($root, "moved.txt"));
+show file_exists($c), file_exists(join_path($root, "moved.txt"));
+rename_file(join_path($root, "sub"), join_path($root, "renamed_folder"));
+show list_files($root);
+try { rename_file("tests/no_such_thing", join_path($root, "x")); } catch { show "caught:", $error; }
+
+show "--- delete_folder";
+try { delete_folder($root); } catch { show "caught:", $error; }                        # not empty
+try { delete_folder($b); } catch { show "caught:", $error; }                           # a file
+try { delete_folder("tests/no_such_thing"); } catch { show "caught:", $error; }
+delete_folder(join_path($root, "renamed_folder", "deep"));
+delete_folder(join_path($root, "renamed_folder"));
+show list_files($root);
+
+show "--- errors";
+try { list_files("tests/no_such_thing"); } catch { show "caught:", $error; }
+try { list_files($b); } catch { show "caught:", $error; }
+try { make_folder($b); } catch { show "caught:", $error; }
+try { make_folder(""); } catch { show "caught:", $error; }
+try { make_folder(join_path($b, "inside_a_file")); } catch { show "caught:", $error; }
+
+show "--- current_folder / change_folder";
+$start = current_folder();
+show type_of($start), length($start) > 0;
+change_folder($root);
+show file_name(current_folder());
+show list_files(".");
+show run("LC_ALL=C ls -A").output == join(list_files("."), "\n") + "\n";   # other programs start in the new folder too (LC_ALL=C: ls sorts by raw bytes, like list_files, whatever the locale)
+show read file "b.txt";
+$inside = current_folder();
+change_folder("..");
+show join_path(current_folder(), "_scratch") == $inside;
+change_folder($start);
+show current_folder() == $start;
+try { change_folder("tests/no_such_thing"); } catch { show "caught:", $error; }
+show current_folder() == $start;
+
+show "--- finish";
+for each $n in list_files($root) { delete_file(join_path($root, $n)); }
+delete_folder($root);
+show path_exists($root);

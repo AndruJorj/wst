@@ -1,0 +1,23 @@
+50 10 250 500 true false false
+caught: The dictionary has no key called 'k51'.
+caught: The dictionary has no key called 'nope'.
+changed! 50
+43 false true 80 gone
+["k1", "k2", "k3", "k4", "k5", "k6", "k8", "k9", "k10", "k11", "k12", "k13"] k50
+k7 back 44
+caught: The dictionary has no key called 'nothing here'.
+10 copy false true 44 45
+true false
+false
+45 false 10
+10 again 10 ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]
+20 ["a1", 1] ["a20", 20]
+[12, 3, 2, 1, 11, 10, 9, 8, 7, 6, 5, 4]
+["n8", "n3", "n10", "n5", "n12", "n7", "n2", "n9", "n4", "n11", "n6", "n1"]
+210
+0 {}
+{x: 1} false
+25 25 true true 12
+{n: 109, tags: [9, 10, "t"]} 31
+1500 4501500 false true 2999 removed
+key2 again 1501

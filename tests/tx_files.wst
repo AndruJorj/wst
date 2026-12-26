@@ -1,0 +1,235 @@
+# Files and folders: what a failed transaction changed is put back, and a finished one can be undone.
+make_folder("tx_scratch");
+write "original a" to file "tx_scratch/a.txt";
+write "original b" to file "tx_scratch/b.txt";
+write "keep me" to file "tx_scratch/keep.txt";
+function dump {
+    for each $n in list_files("tx_scratch") {
+        $p = join_path("tx_scratch", $n);
+        if is_file($p) { show "  " + $n + " = " + read file $p; } else { show "  " + $n + "/ (folder)"; }
+    }
+}
+show "start";
+dump();
+
+# write, append and write_lines (the file is put back as it was; a file that is new is removed again)
+try {
+    transaction {
+        write "changed" to file "tx_scratch/a.txt";
+        append " + more" to file "tx_scratch/a.txt";
+        write "again" to file "tx_scratch/a.txt";
+        write "brand new" to file "tx_scratch/new.txt";
+        write_lines("tx_scratch/b.txt", ["line 1", "line 2"]);
+        write_lines("tx_scratch/new2.txt", ["x"]);
+        throw "fail 1";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# delete_file
+try {
+    transaction {
+        delete_file("tx_scratch/a.txt");
+        delete_file("tx_scratch/keep.txt");
+        show "inside:", file_exists("tx_scratch/a.txt"), file_exists("tx_scratch/keep.txt");
+        throw "fail 2";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# a deleted file that is made again, and one that is written after being deleted
+try {
+    transaction {
+        delete_file("tx_scratch/a.txt");
+        write "second life" to file "tx_scratch/a.txt";
+        append "!" to file "tx_scratch/a.txt";
+        throw "fail 3";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# rename_file
+try {
+    transaction {
+        rename_file("tx_scratch/a.txt", "tx_scratch/moved.txt");
+        show "inside:", file_exists("tx_scratch/a.txt"), file_exists("tx_scratch/moved.txt");
+        throw "fail 4";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# rename over a file that exists: both come back
+try {
+    transaction {
+        rename_file("tx_scratch/a.txt", "tx_scratch/b.txt");
+        throw "fail 5";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# a renamed file that is then changed, and a name that is used again after a rename
+try {
+    transaction {
+        rename_file("tx_scratch/a.txt", "tx_scratch/moved.txt");
+        write "changed after the move" to file "tx_scratch/moved.txt";
+        write "new file with the old name" to file "tx_scratch/a.txt";
+        rename_file("tx_scratch/moved.txt", "tx_scratch/third.txt");
+        append " (moved again)" to file "tx_scratch/third.txt";
+        throw "fail 6";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# a chain of renames and writes
+try {
+    transaction {
+        write "A changed" to file "tx_scratch/a.txt";
+        rename_file("tx_scratch/a.txt", "tx_scratch/x.txt");
+        rename_file("tx_scratch/b.txt", "tx_scratch/a.txt");
+        rename_file("tx_scratch/x.txt", "tx_scratch/b.txt");
+        write "B changed" to file "tx_scratch/b.txt";
+        throw "fail 7";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# copy_file over a file and to a new name
+try {
+    transaction {
+        copy_file("tx_scratch/keep.txt", "tx_scratch/a.txt");
+        copy_file("tx_scratch/keep.txt", "tx_scratch/copy.txt");
+        throw "fail 8";
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# folders
+try {
+    transaction {
+        make_folder("tx_scratch/sub/deep/deeper");
+        write "in a new folder" to file "tx_scratch/sub/deep/deeper/f.txt";
+        show "inside:", is_folder("tx_scratch/sub/deep");
+        throw "fail 9";
+    }
+} catch { show "caught:", $error; }
+show is_folder("tx_scratch/sub");
+make_folder("tx_scratch/old");
+try {
+    transaction {
+        delete_folder("tx_scratch/old");
+        show "inside:", is_folder("tx_scratch/old");
+        throw "fail 10";
+    }
+} catch { show "caught:", $error; }
+show is_folder("tx_scratch/old");
+delete_folder("tx_scratch/old");
+
+# a write that fails because its folder is not there yet, then the folder is made and the same write works
+try {
+    transaction {
+        try { write "too early" to file "tx_scratch/later/f.txt"; } catch { show "failed as expected"; }
+        make_folder("tx_scratch/later");
+        write "in time" to file "tx_scratch/later/f.txt";
+        append " (twice)" to file "tx_scratch/later/f.txt";
+        throw "fail 13";
+    }
+} catch { show "caught:", $error; }
+show is_folder("tx_scratch/later");
+# the same with a file that existed: deleted, its folder deleted and made again, the file written again
+make_folder("tx_scratch/again");
+write "was here" to file "tx_scratch/again/f.txt";
+try {
+    transaction {
+        append " + first change" to file "tx_scratch/again/f.txt";
+        delete_file("tx_scratch/again/f.txt");
+        delete_folder("tx_scratch/again");
+        make_folder("tx_scratch/again");
+        write "second file" to file "tx_scratch/again/f.txt";
+        throw "fail 14";
+    }
+} catch { show "caught:", $error; }
+show read file "tx_scratch/again/f.txt";
+delete_file("tx_scratch/again/f.txt");
+delete_folder("tx_scratch/again");
+
+# the current folder
+$here = current_folder();
+try {
+    transaction {
+        change_folder("tx_scratch");
+        write "written in the other folder" to file "w.txt";
+        throw "fail 11";
+    }
+} catch { show "caught:", $error; }
+show current_folder() == $here, file_exists("tx_scratch/w.txt");
+
+# a file operation that fails ends the transaction like any other error
+try {
+    transaction {
+        write "changed first" to file "tx_scratch/a.txt";
+        rename_file("tx_scratch/does_not_exist.txt", "tx_scratch/z.txt");
+    }
+} catch { show "caught:", $error; }
+dump();
+
+# abort
+transaction {
+    write "aborted" to file "tx_scratch/a.txt";
+    delete_file("tx_scratch/b.txt");
+    abort transaction;
+}
+dump();
+
+# a finished transaction keeps its changes, and can be undone
+transaction {
+    write "kept a" to file "tx_scratch/a.txt";
+    rename_file("tx_scratch/b.txt", "tx_scratch/b2.txt");
+    delete_file("tx_scratch/keep.txt");
+    make_folder("tx_scratch/made");
+    write "made inside" to file "tx_scratch/made/f.txt";
+}
+show "after commit";
+dump();
+undo last transaction;
+show "after undo";
+dump();
+show is_folder("tx_scratch/made");
+
+# undo refuses when something has changed a file since, and nothing is changed
+transaction { write "from the transaction" to file "tx_scratch/a.txt"; rename_file("tx_scratch/b.txt", "tx_scratch/c.txt"); }
+write "someone else was here" to file "tx_scratch/a.txt";
+try { undo last transaction; } catch { show "caught:", substring($error, 1, 38); }
+dump();
+write "from the transaction" to file "tx_scratch/a.txt";
+undo last transaction;
+dump();
+
+# nested transactions and the files
+try {
+    transaction {
+        write "outer" to file "tx_scratch/a.txt";
+        transaction { write "inner" to file "tx_scratch/b.txt"; delete_file("tx_scratch/keep.txt"); }
+        show "inner finished";
+        throw "fail 12";
+    }
+} catch { show "caught:", $error; }
+dump();
+transaction {
+    write "outer 2" to file "tx_scratch/a.txt";
+    try { transaction { write "inner 2" to file "tx_scratch/b.txt"; throw "inner fails"; } } catch { show "caught:", $error; }
+    show "outer goes on";
+}
+dump();
+undo last transaction;
+dump();
+
+# a file that is too large to keep a copy of cannot be changed inside a transaction
+write "x" * 70000000 to file "tx_scratch/big.txt";
+try { transaction { write "small" to file "tx_scratch/big.txt"; } } catch { show "caught:", substring($error, 1, 40); }
+show file_size("tx_scratch/big.txt");
+delete_file("tx_scratch/big.txt");
+
+# clean up
+for each $n in list_files("tx_scratch") { delete_file(join_path("tx_scratch", $n)); }
+delete_folder("tx_scratch");
+show is_folder("tx_scratch");

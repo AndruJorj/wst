@@ -1,0 +1,90 @@
+start
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 1
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+inside: false false
+caught: fail 2
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 3
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+inside: false true
+caught: fail 4
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 5
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 6
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 7
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: fail 8
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+inside: true
+caught: fail 9
+false
+inside: false
+caught: fail 10
+true
+failed as expected
+caught: fail 13
+false
+caught: fail 14
+was here
+caught: fail 11
+true false
+caught: Could not rename "tx_scratch/does_not_exist.txt" to "tx_scratch/z.txt". Does the first one exist?
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+after commit
+  a.txt = kept a
+  b2.txt = original b
+  made/ (folder)
+after undo
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+false
+caught: Cannot undo the last transaction, beca
+  a.txt = someone else was here
+  c.txt = original b
+  keep.txt = keep me
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+inner finished
+caught: fail 12
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: inner fails
+outer goes on
+  a.txt = outer 2
+  b.txt = original b
+  keep.txt = keep me
+  a.txt = original a
+  b.txt = original b
+  keep.txt = keep me
+caught: The file "tx_scratch/big.txt" is too lar
+70000000
+false

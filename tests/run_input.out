@@ -1,0 +1,13 @@
+a
+b
+c
+
+no newline at end
+SHOUT
+[]
+[]
+300000 true
+250000 250000 0
+0 true
+caught: 'run' needs text, but got a number.
+caught: 'run' needs text, but got a list.

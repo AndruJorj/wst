@@ -1,0 +1,13 @@
+# arguments with spaces, quotes, empty text and symbols arrive exactly as typed (list form of run: no shell)
+$r = run(["./wst", "-e", "for each $a in arguments() { show \"[\" + $a + \"]\"; } show length(arguments()); show \"[\" + program_name() + \"]\";",
+          "two words", "", "it's \"quoted\"", "$HOME", "a;b", "*"]);
+show $r.output;
+show $r.status;
+show "[" + $r.errors + "]";
+# a program file gets its name and its arguments
+write "show program_name(); show arguments();" to file "tests/_args_tmp.wst";
+$r = run(["./wst", "tests/_args_tmp.wst", "x", "y z"]);
+show $r.output;
+delete_file("tests/_args_tmp.wst");
+# no arguments at all
+show run(["./wst", "-e", "show arguments();"]).output;

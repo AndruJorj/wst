@@ -33,7 +33,7 @@ double needNum(const Value& v, const char* fn, int line) {
 const std::vector<Value>& needList(const Value& v, const char* fn, int line) {
     if (v.type != VT::List)
         err(std::string("'") + fn + "' needs a list, but got a " + v.typeName() + ".", line);
-    return v.items;
+    return v.items();
 }
 
 long long needInt(const Value& v, const char* fn, int line) {
@@ -71,17 +71,17 @@ bool sortLess(const Value& a, const Value& b) {
 }
 
 Value sliceOf(const Value& x, std::vector<Value>& a, int ln, const char* fn) {
-    long long len = x.type == VT::String ? static_cast<long long>(x.str.size()) : static_cast<long long>(x.items.size());
+    long long len = x.type == VT::String ? static_cast<long long>(x.str().size()) : static_cast<long long>(x.items().size());
     long long start = needInt(a[1], fn, ln);
     long long end = a.size() > 2 ? needInt(a[2], fn, ln) : len;
     if (start < 1) start = 1;
     if (end > len) end = len;
     if (x.type == VT::String) {
         if (start > end) return Value::Str("");
-        return Value::Str(x.str.substr(static_cast<size_t>(start - 1), static_cast<size_t>(end - start + 1)));
+        return Value::Str(x.str().substr(static_cast<size_t>(start - 1), static_cast<size_t>(end - start + 1)));
     }
     Value out = Value::List();
-    for (long long i = start; i <= end; ++i) out.items.push_back(x.items[static_cast<size_t>(i - 1)]);
+    for (long long i = start; i <= end; ++i) out.itemsw().push_back(x.items()[static_cast<size_t>(i - 1)]);
     return out;
 }
 
@@ -89,7 +89,7 @@ Value sliceOf(const Value& x, std::vector<Value>& a, int ln, const char* fn) {
 const std::string& needText(const Value& v, const char* fn, int line) {
     if (v.type != VT::String)
         err(std::string("'") + fn + "' needs text, but got a " + v.typeName() + ".", line);
-    return v.str;
+    return v.str();
 }
 
 // Splits text into lines. A trailing newline does not create an extra empty line; "\r\n" is handled.
@@ -100,7 +100,7 @@ Value splitLines(const std::string& text) {
         size_t p = text.find('\n', start);
         std::string line = text.substr(start, p == std::string::npos ? std::string::npos : p - start);
         if (!line.empty() && line.back() == '\r') line.pop_back();
-        out.items.push_back(Value::Str(line));
+        out.itemsw().push_back(Value::Str(line));
         if (p == std::string::npos) break;
         start = p + 1;
     }
@@ -119,6 +119,91 @@ std::string padded(const Value& text, const Value& width, const Value* fill, boo
 }
 
 } // namespace
+
+// ---- the read-only library functions the interpreter can also call without copying their arguments first.
+// (Interpreter::evalFastCall calls these directly; the library entries below call them too, so the rules and the
+// error messages live in exactly one place.)
+
+Value libLength(const Value& v, int ln) {
+    switch (v.type) {
+        case VT::String: return Value::Num(static_cast<double>(v.str().size()));
+        case VT::List:
+        case VT::Dict:   return Value::Num(static_cast<double>(v.items().size()));
+        default: err(std::string("'length' works on text, lists and dictionaries, not a ") + v.typeName() + ".", ln);
+    }
+}
+
+Value libIsEmpty(const Value& v, int ln) {
+    switch (v.type) {
+        case VT::Null:   return Value::Bool(true);
+        case VT::String: return Value::Bool(v.str().empty());
+        case VT::List:
+        case VT::Dict:   return Value::Bool(v.items().empty());
+        default: err(std::string("'is_empty' works on text, lists, dictionaries and nothing, not a ") + v.typeName() + ".", ln);
+    }
+}
+
+Value libContains(const Value& c, const Value& x, int ln) {
+    if (c.type == VT::String) return Value::Bool(c.str().find(x.toString()) != std::string::npos);
+    if (c.type == VT::List) {
+        for (const auto& v : c.items()) if (v.equals(x)) return Value::Bool(true);
+        return Value::Bool(false);
+    }
+    if (c.type == VT::Dict) return Value::Bool(c.dictIndex(x.toString()) >= 0);
+    err(std::string("'contains' works on text, lists and dictionaries, not a ") + c.typeName() + ".", ln);
+}
+
+Value libFirst(const Value& v, int ln) {
+    if (v.type == VT::String && !v.str().empty()) return Value::Str(v.str().substr(0, 1));
+    if (v.type == VT::List && !v.items().empty()) return v.items().front();
+    err("'first' needs a list or text that is not empty.", ln);
+}
+
+Value libLast(const Value& v, int ln) {
+    if (v.type == VT::String && !v.str().empty()) return Value::Str(v.str().substr(v.str().size() - 1));
+    if (v.type == VT::List && !v.items().empty()) return v.items().back();
+    err("'last' needs a list or text that is not empty.", ln);
+}
+
+Value libCount(const Value& c, const Value& x, int ln) {
+    long long n = 0;
+    if (c.type == VT::String) {
+        std::string part = x.toString();
+        if (part.empty()) err("'count' needs a non-empty piece of text to look for.", ln);
+        size_t p = 0;
+        while ((p = c.str().find(part, p)) != std::string::npos) { ++n; p += part.size(); }
+    } else if (c.type == VT::List) {
+        for (const auto& v : c.items()) if (v.equals(x)) ++n;
+    } else {
+        err(std::string("'count' works on text and lists, not a ") + c.typeName() + ".", ln);
+    }
+    return Value::Num(static_cast<double>(n));
+}
+
+Value libFind(const Value& c, const Value& x, int ln) {
+    if (c.type == VT::String) {
+        size_t p = c.str().find(x.toString());
+        return Value::Num(p == std::string::npos ? 0.0 : static_cast<double>(p + 1));
+    }
+    if (c.type == VT::List) {
+        for (size_t i = 0; i < c.items().size(); ++i)
+            if (c.items()[i].equals(x)) return Value::Num(static_cast<double>(i + 1));
+        return Value::Num(0);
+    }
+    err(std::string("'find' works on text and lists, not a ") + c.typeName() + ".", ln);
+}
+
+Value libGetOr(const Value& c, const Value& key, const Value& fallback, int ln) {
+    if (c.type == VT::Dict) {
+        int k = c.dictIndex(key.toString());
+        return k >= 0 ? c.items()[static_cast<size_t>(k)] : fallback;
+    }
+    if (c.type == VT::List) {
+        long long i = needInt(key, "get_or", ln);
+        return (i >= 1 && i <= static_cast<long long>(c.items().size())) ? c.items()[static_cast<size_t>(i - 1)] : fallback;
+    }
+    err(std::string("'get_or' works on dictionaries and lists, not a ") + c.typeName() + ".", ln);
+}
 
 void Interpreter::registerBuiltins() {
     auto def = [this](const char* name, int mn, int mx, BuiltinFn fn) { builtins[name] = Builtin{mn, mx, std::move(fn)}; };
@@ -159,7 +244,7 @@ void Interpreter::registerBuiltins() {
         const char* nm = wantMax ? "max" : "min";
         return [wantMax, nm](Interpreter&, Args& a, int ln) {
             const std::vector<Value>* src = &a;
-            if (a.size() == 1 && a[0].type == VT::List) src = &a[0].items;
+            if (a.size() == 1 && a[0].type == VT::List) src = &a[0].items();
             if (src->empty()) err(std::string("'") + nm + "' needs at least one number.", ln);
             double best = needNum((*src)[0], nm, ln);
             for (size_t i = 1; i < src->size(); ++i) {
@@ -204,23 +289,8 @@ void Interpreter::registerBuiltins() {
         return Value::Str(s);
     });
     def("trim", 1, 1, [](Interpreter&, Args& a, int) { return Value::Str(trimStr(a[0].toString())); });
-    def("length", 1, 1, [](Interpreter&, Args& a, int ln) {
-        switch (a[0].type) {
-            case VT::String: return Value::Num(static_cast<double>(a[0].str.size()));
-            case VT::List:
-            case VT::Dict:   return Value::Num(static_cast<double>(a[0].items.size()));
-            default: err(std::string("'length' works on text, lists and dictionaries, not a ") + a[0].typeName() + ".", ln);
-        }
-    });
-    def("contains", 2, 2, [](Interpreter&, Args& a, int ln) {
-        if (a[0].type == VT::String) return Value::Bool(a[0].str.find(a[1].toString()) != std::string::npos);
-        if (a[0].type == VT::List) {
-            for (const auto& v : a[0].items) if (v.equals(a[1])) return Value::Bool(true);
-            return Value::Bool(false);
-        }
-        if (a[0].type == VT::Dict) return Value::Bool(a[0].dictIndex(a[1].toString()) >= 0);
-        err(std::string("'contains' works on text, lists and dictionaries, not a ") + a[0].typeName() + ".", ln);
-    });
+    def("length", 1, 1, [](Interpreter&, Args& a, int ln) { return libLength(a[0], ln); });
+    def("contains", 2, 2, [](Interpreter&, Args& a, int ln) { return libContains(a[0], a[1], ln); });
     def("starts_with", 2, 2, [](Interpreter&, Args& a, int) {
         std::string s = a[0].toString(), p = a[1].toString();
         return Value::Bool(s.size() >= p.size() && s.compare(0, p.size(), p) == 0);
@@ -233,15 +303,15 @@ void Interpreter::registerBuiltins() {
         std::string text = a[0].toString(), delim = a[1].toString();
         Value out = Value::List();
         if (delim.empty()) {
-            for (char c : text) out.items.push_back(Value::Str(std::string(1, c)));
+            for (char c : text) out.itemsw().push_back(Value::Str(std::string(1, c)));
             return out;
         }
         size_t start = 0, p;
         while ((p = text.find(delim, start)) != std::string::npos) {
-            out.items.push_back(Value::Str(text.substr(start, p - start)));
+            out.itemsw().push_back(Value::Str(text.substr(start, p - start)));
             start = p + delim.size();
         }
-        out.items.push_back(Value::Str(text.substr(start)));
+        out.itemsw().push_back(Value::Str(text.substr(start)));
         return out;
     });
     def("join", 1, 2, [](Interpreter&, Args& a, int ln) {
@@ -273,18 +343,7 @@ void Interpreter::registerBuiltins() {
     };
     def("slice", 2, 3, slice);
     def("substring", 2, 3, slice);
-    def("find", 2, 2, [](Interpreter&, Args& a, int ln) {
-        if (a[0].type == VT::String) {
-            size_t p = a[0].str.find(a[1].toString());
-            return Value::Num(p == std::string::npos ? 0.0 : static_cast<double>(p + 1));
-        }
-        if (a[0].type == VT::List) {
-            for (size_t i = 0; i < a[0].items.size(); ++i)
-                if (a[0].items[i].equals(a[1])) return Value::Num(static_cast<double>(i + 1));
-            return Value::Num(0);
-        }
-        err(std::string("'find' works on text and lists, not a ") + a[0].typeName() + ".", ln);
-    });
+    def("find", 2, 2, [](Interpreter&, Args& a, int ln) { return libFind(a[0], a[1], ln); });
 
     // ------------------------------------------------ conversion
     def("text", 1, 1, [](Interpreter&, Args& a, int) { return Value::Str(a[0].toString()); });
@@ -293,11 +352,11 @@ void Interpreter::registerBuiltins() {
         if (v.type == VT::Number) return v;
         if (v.type == VT::Bool) return Value::Num(v.b ? 1 : 0);
         if (v.type == VT::String) {
-            std::string s = trimStr(v.str);
+            std::string s = trimStr(v.str());
             char* end = nullptr;
             double d = std::strtod(s.c_str(), &end);
             if (!s.empty() && end && *end == '\0') return Value::Num(d);
-            err("Cannot turn the text \"" + v.str + "\" into a number.", ln);
+            err("Cannot turn the text \"" + v.str() + "\" into a number.", ln);
         }
         err(std::string("Cannot turn a ") + v.typeName() + " into a number.", ln);
     });
@@ -307,14 +366,14 @@ void Interpreter::registerBuiltins() {
     def("sort", 1, 1, [](Interpreter&, Args& a, int ln) {
         needList(a[0], "sort", ln);
         Value out = a[0];
-        std::stable_sort(out.items.begin(), out.items.end(), sortLess);
+        std::stable_sort(out.itemsw().begin(), out.itemsw().end(), sortLess);
         return out;
     });
     def("reverse", 1, 1, [](Interpreter&, Args& a, int ln) {
-        if (a[0].type == VT::String) { Value v = a[0]; std::reverse(v.str.begin(), v.str.end()); return v; }
+        if (a[0].type == VT::String) { Value v = a[0]; std::reverse(v.strw().begin(), v.strw().end()); return v; }
         needList(a[0], "reverse", ln);
         Value out = a[0];
-        std::reverse(out.items.begin(), out.items.end());
+        std::reverse(out.itemsw().begin(), out.itemsw().end());
         return out;
     });
     def("range", 1, 3, [](Interpreter&, Args& a, int ln) {
@@ -328,19 +387,19 @@ void Interpreter::registerBuiltins() {
             long long count = (to - from) / step + 1;
             if (count > 10000000) err("'range' would make an enormous list.", ln);
         }
-        for (long long i = from; step > 0 ? i <= to : i >= to; i += step) out.items.push_back(Value::Num(static_cast<double>(i)));
+        for (long long i = from; step > 0 ? i <= to : i >= to; i += step) out.itemsw().push_back(Value::Num(static_cast<double>(i)));
         return out;
     });
     def("keys", 1, 1, [](Interpreter&, Args& a, int ln) {
         if (a[0].type != VT::Dict) err(std::string("'keys' needs a dictionary, but got a ") + a[0].typeName() + ".", ln);
         Value out = Value::List();
-        for (const auto& k : a[0].keys) out.items.push_back(Value::Str(k));
+        for (const auto& k : a[0].keys()) out.itemsw().push_back(Value::Str(k));
         return out;
     });
     def("values", 1, 1, [](Interpreter&, Args& a, int ln) {
         if (a[0].type != VT::Dict) err(std::string("'values' needs a dictionary, but got a ") + a[0].typeName() + ".", ln);
         Value out = Value::List();
-        out.items = a[0].items;
+        out.itemsw() = a[0].items();
         return out;
     });
 
@@ -349,8 +408,9 @@ void Interpreter::registerBuiltins() {
         std::ifstream in(a[0].toString());
         return Value::Bool(static_cast<bool>(in));
     });
-    def("delete_file", 1, 1, [](Interpreter&, Args& a, int ln) {
+    def("delete_file", 1, 1, [](Interpreter& in, Args& a, int ln) {
         std::string p = a[0].toString();
+        if (Interpreter::journaling) in.txBackupFile(p, ln);   // inside a transaction: keep a copy so it can be put back
         if (std::remove(p.c_str()) != 0) err("Could not delete the file \"" + p + "\".", ln);
         return Value();
     });
@@ -362,6 +422,19 @@ void Interpreter::registerBuiltins() {
     def("environment", 1, 1, [](Interpreter&, Args& a, int) {
         const char* v = std::getenv(a[0].toString().c_str());
         return Value::Str(v ? v : "");
+    });
+    // v0.0.8: set_environment(name, value) sets an environment variable for this program and
+    // anything it starts afterwards with run() or run_live().
+    def("set_environment", 2, 2, [](Interpreter&, Args& a, int ln) {
+        if (a[0].type != VT::String) err("'set_environment' needs text, but got a " + std::string(a[0].typeName()) + ".", ln);
+        const std::string& name = a[0].str();
+        std::string value = a[1].toString();
+#ifdef _WIN32
+        _putenv_s(name.c_str(), value.c_str());
+#else
+        ::setenv(name.c_str(), value.c_str(), 1);
+#endif
+        return Value();
     });
     def("ask", 0, 1, [](Interpreter&, Args& a, int) {
         if (!a.empty()) std::cout << a[0].toString();
@@ -426,7 +499,7 @@ void Interpreter::registerBuiltins() {
         const auto& l = needList(a[0], "map", ln);
         const std::string& fn = needText(a[1], "map", ln);
         Value out = Value::List();
-        for (const auto& item : l) { Args one{item}; out.items.push_back(in.callFunction(fn, one, ln)); }
+        for (const auto& item : l) { Args one{item}; out.itemsw().push_back(in.callFunction(fn, one, ln)); }
         return out;
     });
     def("filter", 2, 2, [](Interpreter& in, Args& a, int ln) {
@@ -437,7 +510,7 @@ void Interpreter::registerBuiltins() {
             Args one{item};
             Value keep = in.callFunction(fn, one, ln);
             if (keep.type != VT::Bool) err("'filter' needs the function \"" + fn + "\" to return true or false.", ln);
-            if (keep.b) out.items.push_back(item);
+            if (keep.b) out.itemsw().push_back(item);
         }
         return out;
     });
@@ -465,70 +538,41 @@ void Interpreter::registerBuiltins() {
             if (item.dictIndex(key) < 0) err("'sort_by' found a dictionary with no key called '" + key + "'.", ln);
         }
         Value out = a[0];
-        std::stable_sort(out.items.begin(), out.items.end(), [&key](const Value& x, const Value& y) {
-            return sortLess(x.items[static_cast<size_t>(x.dictIndex(key))], y.items[static_cast<size_t>(y.dictIndex(key))]);
+        std::stable_sort(out.itemsw().begin(), out.itemsw().end(), [&key](const Value& x, const Value& y) {
+            return sortLess(x.items()[static_cast<size_t>(x.dictIndex(key))], y.items()[static_cast<size_t>(y.dictIndex(key))]);
         });
         return out;
     });
 
     // ------------------------------------------------ lists & dictionaries
-    def("first", 1, 1, [](Interpreter&, Args& a, int ln) -> Value {
-        if (a[0].type == VT::String && !a[0].str.empty()) return Value::Str(a[0].str.substr(0, 1));
-        if (a[0].type == VT::List && !a[0].items.empty()) return a[0].items.front();
-        err("'first' needs a list or text that is not empty.", ln);
-    });
-    def("last", 1, 1, [](Interpreter&, Args& a, int ln) -> Value {
-        if (a[0].type == VT::String && !a[0].str.empty()) return Value::Str(a[0].str.substr(a[0].str.size() - 1));
-        if (a[0].type == VT::List && !a[0].items.empty()) return a[0].items.back();
-        err("'last' needs a list or text that is not empty.", ln);
-    });
+    def("first", 1, 1, [](Interpreter&, Args& a, int ln) { return libFirst(a[0], ln); });
+    def("last", 1, 1, [](Interpreter&, Args& a, int ln) { return libLast(a[0], ln); });
     def("unique", 1, 1, [](Interpreter&, Args& a, int ln) {
         Value out = Value::List();
         for (const auto& v : needList(a[0], "unique", ln)) {
             bool seen = false;
-            for (const auto& o : out.items) if (o.equals(v)) { seen = true; break; }
-            if (!seen) out.items.push_back(v);
+            for (const auto& o : out.items()) if (o.equals(v)) { seen = true; break; }
+            if (!seen) out.itemsw().push_back(v);
         }
         return out;
     });
-    def("count", 2, 2, [](Interpreter&, Args& a, int ln) {
-        long long n = 0;
-        if (a[0].type == VT::String) {
-            std::string part = a[1].toString();
-            if (part.empty()) err("'count' needs a non-empty piece of text to look for.", ln);
-            size_t p = 0;
-            while ((p = a[0].str.find(part, p)) != std::string::npos) { ++n; p += part.size(); }
-        } else if (a[0].type == VT::List) {
-            for (const auto& v : a[0].items) if (v.equals(a[1])) ++n;
-        } else {
-            err(std::string("'count' works on text and lists, not a ") + a[0].typeName() + ".", ln);
-        }
-        return Value::Num(static_cast<double>(n));
-    });
-    def("is_empty", 1, 1, [](Interpreter&, Args& a, int ln) {
-        switch (a[0].type) {
-            case VT::Null:   return Value::Bool(true);
-            case VT::String: return Value::Bool(a[0].str.empty());
-            case VT::List:
-            case VT::Dict:   return Value::Bool(a[0].items.empty());
-            default: err(std::string("'is_empty' works on text, lists, dictionaries and nothing, not a ") + a[0].typeName() + ".", ln);
-        }
-    });
+    def("count", 2, 2, [](Interpreter&, Args& a, int ln) { return libCount(a[0], a[1], ln); });
+    def("is_empty", 1, 1, [](Interpreter&, Args& a, int ln) { return libIsEmpty(a[0], ln); });
     def("merge", 2, 2, [](Interpreter&, Args& a, int ln) {
         if (a[0].type != VT::Dict || a[1].type != VT::Dict) err("'merge' needs two dictionaries. Keys in the second one win.", ln);
         Value out = a[0];
-        for (size_t i = 0; i < a[1].items.size(); ++i) out.dictSet(a[1].keys[i], a[1].items[i]);
+        for (size_t i = 0; i < a[1].items().size(); ++i) out.dictSet(a[1].keys()[i], a[1].items()[i]);
         return out;
     });
     // pairs($dict) -> [[key, value], ...]   handy for looping over both at once
     def("pairs", 1, 1, [](Interpreter&, Args& a, int ln) {
         if (a[0].type != VT::Dict) err(std::string("'pairs' needs a dictionary, but got a ") + a[0].typeName() + ".", ln);
         Value out = Value::List();
-        for (size_t i = 0; i < a[0].items.size(); ++i) {
+        for (size_t i = 0; i < a[0].items().size(); ++i) {
             Value p = Value::List();
-            p.items.push_back(Value::Str(a[0].keys[i]));
-            p.items.push_back(a[0].items[i]);
-            out.items.push_back(std::move(p));
+            p.itemsw().push_back(Value::Str(a[0].keys()[i]));
+            p.itemsw().push_back(a[0].items()[i]);
+            out.itemsw().push_back(std::move(p));
         }
         return out;
     });
@@ -540,7 +584,7 @@ void Interpreter::registerBuiltins() {
     def("shuffle", 1, 1, [](Interpreter&, Args& a, int ln) {
         needList(a[0], "shuffle", ln);
         Value out = a[0];
-        std::shuffle(out.items.begin(), out.items.end(), rng());
+        std::shuffle(out.itemsw().begin(), out.itemsw().end(), rng());
         return out;
     });
 
@@ -557,10 +601,10 @@ void Interpreter::registerBuiltins() {
         Value out = Value::List();
         std::string s = a[0].toString(), cur;
         for (char c : s) {
-            if (std::isspace(static_cast<unsigned char>(c))) { if (!cur.empty()) { out.items.push_back(Value::Str(cur)); cur.clear(); } }
+            if (std::isspace(static_cast<unsigned char>(c))) { if (!cur.empty()) { out.itemsw().push_back(Value::Str(cur)); cur.clear(); } }
             else cur += c;
         }
-        if (!cur.empty()) out.items.push_back(Value::Str(cur));
+        if (!cur.empty()) out.itemsw().push_back(Value::Str(cur));
         return out;
     });
     def("char_code", 1, 1, [](Interpreter&, Args& a, int ln) {
@@ -678,19 +722,19 @@ void Interpreter::registerBuiltins() {
     def("take", 2, 2, [](Interpreter&, Args& a, int ln) -> Value {   // the first n items (or characters)
         long long n = needInt(a[1], "take", ln);
         if (n < 0) err("'take' needs a number that is not negative.", ln);
-        if (a[0].type == VT::String) return Value::Str(a[0].str.substr(0, static_cast<size_t>(n)));
+        if (a[0].type == VT::String) return Value::Str(a[0].str().substr(0, static_cast<size_t>(n)));
         const auto& l = needList(a[0], "take", ln);
         Value out = Value::List();
-        for (size_t i = 0; i < l.size() && static_cast<long long>(i) < n; ++i) out.items.push_back(l[i]);
+        for (size_t i = 0; i < l.size() && static_cast<long long>(i) < n; ++i) out.itemsw().push_back(l[i]);
         return out;
     });
     def("drop", 2, 2, [](Interpreter&, Args& a, int ln) -> Value {   // everything except the first n
         long long n = needInt(a[1], "drop", ln);
         if (n < 0) err("'drop' needs a number that is not negative.", ln);
-        if (a[0].type == VT::String) return Value::Str(static_cast<size_t>(n) >= a[0].str.size() ? "" : a[0].str.substr(static_cast<size_t>(n)));
+        if (a[0].type == VT::String) return Value::Str(static_cast<size_t>(n) >= a[0].str().size() ? "" : a[0].str().substr(static_cast<size_t>(n)));
         const auto& l = needList(a[0], "drop", ln);
         Value out = Value::List();
-        for (size_t i = static_cast<size_t>(n); i < l.size(); ++i) out.items.push_back(l[i]);
+        for (size_t i = static_cast<size_t>(n); i < l.size(); ++i) out.itemsw().push_back(l[i]);
         return out;
     });
     // zip([1, 2], ["a", "b"]) -> [[1, "a"], [2, "b"]]   (stops at the shorter list)
@@ -700,9 +744,9 @@ void Interpreter::registerBuiltins() {
         Value out = Value::List();
         for (size_t i = 0; i < x.size() && i < y.size(); ++i) {
             Value p = Value::List();
-            p.items.push_back(x[i]);
-            p.items.push_back(y[i]);
-            out.items.push_back(std::move(p));
+            p.itemsw().push_back(x[i]);
+            p.itemsw().push_back(y[i]);
+            out.itemsw().push_back(std::move(p));
         }
         return out;
     });
@@ -712,9 +756,9 @@ void Interpreter::registerBuiltins() {
         const auto& l = needList(a[0], "numbered", ln);
         for (size_t i = 0; i < l.size(); ++i) {
             Value p = Value::List();
-            p.items.push_back(Value::Num(static_cast<double>(i + 1)));
-            p.items.push_back(l[i]);
-            out.items.push_back(std::move(p));
+            p.itemsw().push_back(Value::Num(static_cast<double>(i + 1)));
+            p.itemsw().push_back(l[i]);
+            out.itemsw().push_back(std::move(p));
         }
         return out;
     });
@@ -722,8 +766,8 @@ void Interpreter::registerBuiltins() {
     def("flatten", 1, 1, [](Interpreter&, Args& a, int ln) {
         Value out = Value::List();
         for (const auto& v : needList(a[0], "flatten", ln)) {
-            if (v.type == VT::List) out.items.insert(out.items.end(), v.items.begin(), v.items.end());
-            else out.items.push_back(v);
+            if (v.type == VT::List) { std::vector<Value>& dest = out.itemsw(); dest.insert(dest.end(), v.items().begin(), v.items().end()); }
+            else out.itemsw().push_back(v);
         }
         return out;
     });
@@ -766,7 +810,7 @@ void Interpreter::registerBuiltins() {
         Task& t = in.taskOf(a[0], "collect", ln);
         long long limit = a.size() > 1 ? needInt(a[1], "collect", ln) : -1;
         Value out = Value::List();
-        out.items = in.drainTask(t, limit, ln);
+        out.itemsw() = in.drainTask(t, limit, ln);
         return out;
     });
     // run_all(list_of_tasks) runs them side by side, taking turns (each one runs until its next yield),
@@ -785,7 +829,7 @@ void Interpreter::registerBuiltins() {
             }
         }
         Value out = Value::List();
-        for (Task* t : ts) out.items.push_back(t->result);
+        for (Task* t : ts) out.itemsw().push_back(t->result);
         return out;
     });
 
@@ -803,8 +847,28 @@ void Interpreter::registerBuiltins() {
         return Value();
     });
 
+    // =====================================================================
+    // v0.0.6 (second batch) -- safe to shadow with your own functions, like every addition after v0.0.1.
+    // =====================================================================
+    // write_lines("out.txt", $lines) writes one line per item, each ended by a line break,
+    // so read_lines("out.txt") gives the same list back.
+    def("write_lines", 2, 2, [](Interpreter& in, Args& a, int ln) {
+        const std::string& path = needText(a[0], "write_lines", ln);
+        const auto& l = needList(a[1], "write_lines", ln);
+        if (Interpreter::journaling) in.txBackupFile(path, ln);
+        std::ofstream out(path, std::ios::out);
+        if (!out) err("Could not open the file \"" + path + "\" for writing.", ln);
+        for (const auto& item : l) out << item.toString() << '\n';
+        return Value();
+    });
+    // get_or($dict, "name", "Player") gives the value stored under a key, or the fallback when the key is missing.
+    // On a list the key is a position (1, 2, ...); a position outside the list gives the fallback.
+    def("get_or", 3, 3, [](Interpreter&, Args& a, int ln) { return libGetOr(a[0], a[1], a[2], ln); });
+
     registerTerminalBuiltins();   // terminal.cpp: keys, colors, the game screen
     registerSystemBuiltins();     // system.cpp (v0.0.6): arguments, streams, run, folders
+    registerCodecBuiltins();      // codec.cpp (v0.0.8): base64, URL encoding, checksums
+    registerFormatBuiltins();     // format.cpp (v0.0.8): tables, size/time text, character tests
 }
 
 } // namespace wst

@@ -1,0 +1,7 @@
+# A program's own functions (here and in a helper file) win over the newer statement words.
+use "examples/new_words_helper.wst";
+function assert $cond, $msg = "none" { show "my assert", $cond, $msg; }
+swap 1, 2;
+retry 5;
+assert true, "mine";
+assert(false);

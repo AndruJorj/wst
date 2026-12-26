@@ -1,0 +1,414 @@
+@@ uf-builtin-argument-count | Wrong number of arguments to a built-in | func | 0.0.1
+SUM: Calling a built-in function with too few or too many arguments is an error.
+ERR: Too few arguments
+show round();
+ERR: Too many arguments
+show length(1, 2);
+SEE: ex-call uf-parameters
+
+@@ limit-no-exponent | No exponent notation | ref | 0.0.1
+SUM: A number cannot be written as `1e3`.
+DES: Write the value out, or use [[op-power]]: `10 ^ 3`.
+ERR: An exponent in a number
+show 1e3;
+EX: A power of ten
+show 10 ^ 3;
+SEE: lit-number op-power
+
+@@ limit-no-hex | No hexadecimal numbers | ref | 0.0.1
+SUM: A number cannot be written as `0x10`.
+ERR: A hexadecimal literal
+show 0x10;
+SEE: lit-number
+
+@@ limit-single-quotes | Single quotes are not text delimiters | ref | 0.0.1
+SUM: Text must be written in double quotes.
+ERR: Text in single quotes
+show 'hello';
+SEE: lit-text
+
+@@ limit-no-negative-positions | No negative positions | ref | 0.0.1
+SUM: A list position below 1 is an error. `-1` does not count from the end.
+EX: The last item
+$a = [1, 2, 3];
+show $a[length($a)];
+ERR: Position -1
+$a = [1, 2, 3];
+show $a[-1];
+SEE: list-positions fn-last
+
+@@ limit-no-chained-comparison | No chained comparisons | ref | 0.0.1
+SUM: `1 < 2 < 3` compares the boolean result of `1 < 2` with 3, which is an error.
+ERR: A chained comparison
+show 1 < 2 < 3;
+EX: Two comparisons joined with and
+show 1 < 2 and 2 < 3;
+SEE: op-lt op-and
+
+@@ limit-no-anonymous-functions | No anonymous functions | ref | 0.0.2
+SUM: Every function has a name. Functions are passed to [[fn-map]], [[fn-filter]] and similar functions by name, as text.
+SEE: fn-map fn-filter fn-reduce fn-call ex-comprehension
+
+@@ limit-windows-terminal | Terminal functions on Windows | ref | 0.0.5
+SUM: In version 0.0.5 the terminal functions (the Terminal Functions section) are not available on Windows.
+DES: On Windows builds, calling one of them gives the error that the function does not exist.
+SEE: build-windows
+
+@@ reserved-words | Reserved words | ref | 0.0.1
+SUM: Words that start a statement or take part in statement syntax.
+DES: Statement words: [[st-show]], [[st-if]], [[st-else]], [[st-repeat]], [[st-while]], `for` ([[st-for-each-list]]), [[st-stop]], [[st-skip]], [[uf-define]] (`function`), [[st-return]], [[st-try]], [[st-catch]], [[st-throw]], [[st-write]], [[st-append]], [[st-add]], [[st-remove-list]], [[st-global]], [[st-open-window]], [[st-close-window]], [[st-unless]], [[st-until]], [[st-choose]], [[st-increase]], [[st-decrease]], [[st-insert]], [[st-use]].
+DES: Value words: [[lit-true]], [[lit-false]], [[lit-nothing]]. Operator words: [[op-and]], [[op-or]], [[op-not]].
+DES: Words used inside statements: [[kw-times]], [[kw-each]], [[kw-in]], [[kw-from]], [[kw-to]], [[kw-by]], [[kw-where]], [[kw-give]], [[kw-then]], [[kw-when]], [[kw-otherwise]], [[kw-into]], [[kw-at]], [[kw-file]], [[kw-window]]. The word `read` begins [[ex-read-file]], and `fill` begins [[ex-fill]].
+NOTE: A program that defines a function with the name of a newer statement word can still use that name. See [[uf-new-statement-words]].
+SEE: uf-new-statement-words
+
+@@ escape-sequences | Escape sequences | ref | 0.0.1
+SUM: The backslash sequences recognized inside text.
+DES: [[esc-newline]] (`\n`), [[esc-tab]] (`\t`), [[esc-quote]] (`\"`), [[esc-backslash]] (`\\`). Any other backslash sequence is kept as written: [[esc-unknown]].
+SEE: lit-text
+
+@@ compatibility | Compatibility between versions | ref | 0.0.2
+SUM: Each version of wst runs programs written for earlier versions with the same results.
+DES: New syntax is added only where the older version gave an error. New built-in functions can be redefined by programs ([[uf-shadow-builtin]]), and new statement words yield to functions of the same name ([[uf-new-statement-words]]).
+SEE: version-history uf-shadow-builtin
+
+@@ version-history | Version history | ref | 0.0.1
+SUM: The versions of wst and what each added.
+SEE: version-0-0-1 version-0-0-2 version-0-0-3 version-0-0-4 version-0-0-5
+
+@@ version-0-0-1 | Version 0.0.1 | ref | 0.0.1
+SUM: The first version.
+NOTE: Variables, numbers, text, booleans, lists, dictionaries and `nothing`.
+NOTE: Operators, `if`, `repeat`, `while`, `for each`, `stop`, `skip`, functions, `global`, `try`/`catch`/`throw`.
+NOTE: Files with [[st-write]], [[st-append]] and [[ex-read-file]].
+NOTE: Windows drawn in the terminal ([[gui-window-tag]]).
+NOTE: 50 built-in functions.
+SEE: version-0-0-2
+
+@@ version-0-0-2 | Version 0.0.2 | ref | 0.0.2
+SUM: Added statements, expressions and 33 functions.
+NOTE: [[st-unless]], [[st-until]], [[st-choose]], [[st-increase]], [[st-decrease]], [[st-insert]], [[st-use]].
+NOTE: [[for-each-counting]] and [[for-each-counting-by]].
+NOTE: [[uf-default-parameters]] and [[ex-conditional]].
+NOTE: [[op-remainder-assign]] and [[op-power-assign]].
+NOTE: Functions: [[fn-call]], [[fn-map]], [[fn-filter]], [[fn-reduce]], [[fn-sort_by]], [[fn-first]], [[fn-last]], [[fn-unique]], [[fn-count]], [[fn-is_empty]], [[fn-merge]], [[fn-pairs]], [[fn-random_item]], [[fn-shuffle]], [[fn-capitalize]], [[fn-pad_left]], [[fn-pad_right]], [[fn-lines]], [[fn-words]], [[fn-char_code]], [[fn-char_from]], [[fn-clamp]], [[fn-sign]], [[fn-product]], [[fn-atan]], [[fn-atan2]], [[fn-asin]], [[fn-acos]], [[fn-fixed]], [[fn-show_inline]], [[fn-ask_number]], [[fn-read_lines]], [[fn-function_exists]].
+SEE: version-0-0-1 version-0-0-3
+
+@@ version-0-0-3 | Version 0.0.3 | ref | 0.0.3
+SUM: Added text interpolation.
+NOTE: [[ex-fill]] and the pages that follow it.
+SEE: version-0-0-2 version-0-0-4
+
+@@ version-0-0-4 | Version 0.0.4 | ref | 0.0.4
+SUM: Added list-building loops and tasks.
+NOTE: [[ex-comprehension]], [[ex-comprehension-where]], [[for-each-where]].
+NOTE: Counting loops no longer create a list.
+NOTE: Tasks: [[type-task]], [[fn-new_task]], [[fn-resume]], [[fn-yield]], [[ex-yield]], [[fn-task_done]], [[fn-task_status]], [[fn-collect]], [[fn-run_all]], [[for-each-task]].
+NOTE: Functions: [[fn-each]], [[fn-any]], [[fn-all]], [[fn-take]], [[fn-drop]], [[fn-zip]], [[fn-numbered]], [[fn-flatten]].
+SEE: version-0-0-3 version-0-0-5
+
+@@ version-0-0-5 | Version 0.0.5 | ref | 0.0.5
+SUM: Added terminal functions.
+NOTE: Keys and timing: [[fn-instant_keys]], [[fn-get_key]], [[fn-milliseconds]], [[fn-random_seed]].
+NOTE: Screen: [[fn-fullscreen]], [[fn-clear_screen]], [[fn-put]], [[fn-fill_box]], [[fn-box]], [[fn-draw_screen]], [[fn-paint]], [[fn-cursor_to]], [[fn-hide_cursor]], [[fn-show_cursor]], [[fn-bell]], [[fn-terminal_size]], [[fn-is_terminal]], [[fn-text_width]].
+NOTE: Style words and key names (the Style Words and Key Names sections).
+SEE: version-0-0-4 limit-windows-terminal
+
+@@ source-overview | Source files | internals | 0.0.1
+SUM: The interpreter is written in C++17. All source files are in `src/`.
+PAR: value.hpp, value.cpp | [[src-value]] | Values and the error type.
+PAR: lexer.hpp, lexer.cpp | [[src-lexer]] | Source text to tokens.
+PAR: ast.hpp | [[src-ast]] | The syntax tree.
+PAR: parser.hpp, parser.cpp | [[src-parser]] | Tokens to syntax tree.
+PAR: interpreter.hpp, interpreter.cpp | [[src-interpreter]] | Runs the syntax tree.
+PAR: builtins.cpp | [[src-builtins]] | The built-in functions.
+PAR: terminal.cpp | [[src-terminal]] | Terminal functions.
+PAR: gui.cpp | [[src-gui]] | Windows drawn in the terminal.
+PAR: main.cpp | [[src-main]] | The `wst` command and the interactive prompt.
+SEE: pipeline build-requirements
+
+@@ pipeline | How a program runs | internals | 0.0.1
+SUM: The steps from a file to its output.
+NOTE: 1. `main.cpp` reads the file and removes a UTF-8 byte order mark.
+NOTE: 2. [[src-lexer]] turns the text into tokens.
+NOTE: 3. [[src-parser]] turns the tokens into a list of statements. Any syntax error stops here.
+NOTE: 4. `Interpreter::run` registers all functions and windows first, then runs the statements in order.
+NOTE: 5. If windows were declared and none opened, the first one is opened and the window loop runs.
+NOTE: 6. An uncaught error is printed and the exit status is 1.
+SEE: source-overview src-main
+
+@@ src-value | value.hpp and value.cpp | internals | 0.0.1
+SUM: Defines `Value`, the type of every wst value, and `WasteError`.
+PAR: VT | enum | The types: `Null`, `Number`, `String`, `Bool`, `List`, `Dict`, `Task`.
+PAR: Value | struct | Holds `type`, `num`, `b`, `str`, `items` (list items or dictionary values) and `keys` (dictionary keys).
+PAR: WasteError | struct | An error with a message and a line number. Every error a program can cause is a `WasteError`.
+PAR: numberToString | function | Turns a number into the text used by `show`.
+DES: Dictionaries keep `keys[i]` paired with `items[i]`, which gives insertion order. Lookup is a linear search.
+SEE: source-overview number-display type-dictionary
+
+@@ src-lexer | lexer.hpp and lexer.cpp | internals | 0.0.1
+SUM: Turns source text into a list of tokens with `tokenize`.
+DES: Token types are `Number`, `String`, `Variable`, `Ident`, the operator and bracket symbols, `Unknown` and `End`. A token holds its text, its number value, its line, and its start and end offsets.
+DES: Comments are skipped. A number may end in `px`. A `$` must be followed by a name. A character that is not part of the language becomes an `Unknown` token and is reported by the parser.
+SEE: source-overview syntax-comment lit-number-px
+
+@@ src-ast | ast.hpp | internals | 0.0.1
+SUM: Defines the syntax tree: expressions (`Expr`) and statements (`Stmt`).
+DES: Expression kinds: `Lit`, `Var`, `ListLit`, `DictLit`, `Index`, `Member`, `Unary`, `Binary`, `Call`, `ReadFile`, `Pick`, `Comprehension`.
+DES: Statement kinds: `Assign`, `Show`, `ExprStmt`, `If`, `Repeat`, `While`, `ForEach`, `Stop`, `Skip`, `FuncDecl`, `Return`, `Try`, `Throw`, `WriteFile`, `AddTo`, `RemoveFrom`, `Global`, `Block`, `Window`, `OpenWindow`, `CloseWindow`, `Choose`, `Insert`, `Use`.
+DES: `increase`, `decrease`, `unless` and `until` have no kinds of their own. They become `Assign`, `If` and `While` nodes. Filled text becomes a chain of `+` operations.
+DES: `WindowDef` and `ElementDef` describe a window and its elements.
+SEE: src-parser source-overview
+
+@@ src-parser | parser.hpp and parser.cpp | internals | 0.0.1
+SUM: A recursive-descent parser that turns tokens into statements.
+DES: Each kind of statement has its own function (for example `parseChoose`, `parseTry` and `parseFunction`). Expressions are parsed by one function per precedence level, from `parseOr` down to `parsePrimary`.
+DES: Before parsing, the parser collects the names of all functions the program defines. A newer statement word that matches one of these names is treated as a function call. See [[uf-new-statement-words]].
+DES: Syntax errors name the line, and often the token that was found.
+SEE: src-ast op-precedence source-overview
+
+@@ src-interpreter | interpreter.hpp and interpreter.cpp | internals | 0.0.1
+SUM: Runs the syntax tree.
+DES: `Interpreter` holds the global scope, a stack of function scopes (`frames`), the function table, the built-in table and the window tables.
+DES: `eval` computes expressions. `exec` runs statements and returns a `Flow` value: `Normal`, `Stop`, `Skip` or `Return`. Loops and functions use these to react to `stop`, `skip` and `return`.
+DES: `callUser` checks the argument count, creates a scope for the call, fills in default values, and runs the body. The depth limit is 1000.
+DES: Tasks (`Task`, `switchToTask`, `resumeTask`, `yieldTask`) are in the same file. See [[task-runtime]].
+SEE: src-builtins scope-model task-runtime
+
+@@ scope-model | Scopes | internals | 0.0.1
+SUM: How variables are looked up and assigned.
+DES: A `Scope` holds a table of variables and a set of names declared `global`. Reading a variable looks first in the current function scope (unless the name was declared global), then in the global scope.
+DES: Assigning writes to the current function scope, or to the global scope when the name was declared global or the code is at the top level.
+SEE: uf-local-variables st-global src-interpreter
+
+@@ src-builtins | builtins.cpp | internals | 0.0.1
+SUM: Registers the built-in functions.
+DES: Each built-in is registered with a name, a minimum and maximum argument count (`-1` means no maximum) and a function. The argument count is checked before the function runs.
+DES: The names registered in version 0.0.1 are stored in `legacyBuiltins`. A program cannot redefine those. Built-ins added later are not in that set. See [[uf-shadow-builtin]].
+SEE: uf-name-builtin uf-builtin-argument-count source-overview
+
+@@ src-terminal | terminal.cpp | internals | 0.0.5
+SUM: The terminal functions, style words and key decoding.
+DES: The file is compiled only on systems other than Windows. It keeps a record of every terminal change so the changes can be undone when the program ends. See [[terminal-restore]].
+DES: The drawing screen is a grid of cells. `draw_screen` compares it with what was last sent and writes only the differences.
+SEE: terminal-restore fn-draw_screen
+
+@@ terminal-restore | Restoring the terminal | internals | 0.0.5
+SUM: How the terminal is returned to its original state.
+DES: Changes to the key mode, cursor and screen are recorded. The record is applied when the program ends normally, with `quit`, after an error, and when the process receives SIGINT (Ctrl+C), SIGTERM or SIGHUP.
+SEE: fn-fullscreen fn-instant_keys src-terminal
+
+@@ task-runtime | How tasks run | internals | 0.0.4
+SUM: Each task runs on its own thread, and the threads take turns.
+DES: `resume` hands control to the task thread and waits. `yield` hands control back and waits. While a task runs, the interpreter's call stack is replaced by the task's own, so variables and half-finished calls are kept.
+DES: Because only one thread runs at a time, wst code needs no locks. Tasks still paused at the end of the program are stopped by the `Interpreter` destructor.
+SEE: type-task fn-resume task-exit-cleanup src-interpreter
+
+@@ src-gui | gui.cpp | internals | 0.0.1
+SUM: Draws windows with characters and handles the window prompt.
+DES: `runGui` draws every open window, reads one line, runs the handler of the chosen element, and repeats. The drawing code is separate from the rest of the interpreter so it can be replaced.
+SEE: gui-drawing source-overview
+
+@@ src-main | main.cpp | internals | 0.0.1
+SUM: The `wst` command: option handling, error printing and the interactive prompt.
+DES: `WST_VERSION` holds the version string. Errors are printed as `Error on line N: message`, followed by the source line.
+SEE: run-program repl cmd-version
+
+@@ test-suite | Test suite | internals | 0.0.1
+SUM: The `tests/` directory and the script that runs it.
+DES: `run_tests.sh` runs each `tests/NAME.wst`, with `tests/NAME.in` as input when it exists, and compares the output with `tests/NAME.out`.
+SEE: build-test
+
+@@ prog-hello | Program: Hello World | programs | 0.0.1
+SUM: Prints one line.
+EX: hello.wst
+show "Hello, World!";
+SEE: st-show
+
+@@ prog-fizzbuzz | Program: FizzBuzz | programs | 0.0.1
+SUM: Prints the numbers 1 to 15, replacing multiples of 3 and 5.
+EX: fizzbuzz.wst
+for each $n in range(1, 15) {
+    if $n % 15 == 0 {
+        show "FizzBuzz";
+    } else if $n % 3 == 0 {
+        show "Fizz";
+    } else if $n % 5 == 0 {
+        show "Buzz";
+    } else {
+        show $n;
+    }
+}
+SEE: st-for-each-list fn-range st-else-if op-remainder
+
+@@ prog-wordcount | Program: Word count | programs | 0.0.1
+SUM: Counts how often each word occurs, using a dictionary.
+EX: wordcount.wst
+$text = "the cat and the hat and the bat";
+$counts = {};
+for each $word in split($text, " ") {
+    if contains($counts, $word) {
+        $counts[$word] += 1;
+    } else {
+        $counts[$word] = 1;
+    }
+}
+for each $word in sort(keys($counts)) {
+    show $word + ":", $counts[$word];
+}
+SEE: fn-split fn-contains fn-keys fn-sort op-index-dict
+
+@@ prog-bank | Program: Bank account | programs | 0.0.1
+SUM: Functions, dictionaries and error handling together.
+EX: bank.wst
+function new_account $owner, $opening {
+    return { owner: $owner; balance: $opening; history: []; };
+}
+function deposit $account, $amount {
+    if $amount <= 0 { throw "Deposits must be positive."; }
+    $account.balance += $amount;
+    add "deposit " + $amount to $account.history;
+    return $account;
+}
+function withdraw $account, $amount {
+    if $amount > $account.balance { throw "Insufficient funds."; }
+    $account.balance -= $amount;
+    add "withdraw " + $amount to $account.history;
+    return $account;
+}
+$acct = new_account("Alex", 100);
+$acct = deposit($acct, 50);
+$acct = withdraw($acct, 30);
+try {
+    $acct = withdraw($acct, 1000);
+} catch {
+    show "Could not withdraw:", $error;
+}
+show $acct.owner + " has $" + $acct.balance;
+for each $entry in $acct.history {
+    show " -", $entry;
+}
+SEE: uf-define st-throw st-try st-add
+
+@@ prog-multiplication-table | Program: Multiplication table | programs | 0.0.1
+SUM: Prints a 5 by 5 table with aligned columns.
+EX: table.wst
+for each $row in range(1, 5) {
+    $line = "";
+    for each $col in range(1, 5) {
+        $line += pad_left($row * $col, 4);
+    }
+    show $line;
+}
+SEE: fn-pad_left fn-range
+
+@@ prog-primes | Program: Prime numbers | programs | 0.0.1
+SUM: Lists the prime numbers up to 30.
+EX: primes.wst
+function is_prime $n {
+    if $n < 2 { return false; }
+    $d = 2;
+    while $d * $d <= $n {
+        if $n % $d == 0 { return false; }
+        $d += 1;
+    }
+    return true;
+}
+show for each $n in range(1, 30) where is_prime($n);
+SEE: uf-define ex-comprehension-where
+
+@@ prog-generator | Program: A task as a number generator | programs | 0.0.4
+SUM: A task that yields the squares of numbers.
+EX: squares.wst
+function squares $limit {
+    for each $i from 1 to $limit {
+        yield $i * $i;
+    }
+}
+for each $s in new_task("squares", 5) {
+    show $s;
+}
+SEE: type-task for-each-task fn-yield
+
+@@ prog-catch | Program: Catch (terminal game) | programs | 0.0.5
+SUM: A game that uses the screen, timing and key functions. It needs a real terminal.
+EX: catch.wst
+NORUN:
+$size = terminal_size();
+$width = $size.width;
+$height = $size.height;
+$basket = floor($width / 2);
+$stars = [];
+$score = 0;
+$lives = 3;
+$last_fall = milliseconds();
+$last_new = milliseconds();
+
+fullscreen(true);
+
+while $lives > 0 {
+    $key = get_key(0.03);
+    choose $key {
+        when "left", "a"   { $basket = max(3, $basket - 2); }
+        when "right", "d"  { $basket = min($width - 2, $basket + 2); }
+        when "q", "escape" { $lives = 0; }
+    }
+
+    if milliseconds() - $last_new > 900 {
+        add { x: random(2, $width - 1); y: 2; } to $stars;
+        $last_new = milliseconds();
+    }
+
+    if milliseconds() - $last_fall > 250 {
+        $last_fall = milliseconds();
+        $still_falling = [];
+        for each $s in $stars {
+            increase $s.y;
+            if $s.y < $height - 1 {
+                add $s to $still_falling;
+            } else if abs($s.x - $basket) <= 2 {
+                increase $score;
+            } else {
+                decrease $lives;
+                bell();
+            }
+        }
+        $stars = $still_falling;
+    }
+
+    clear_screen("on black");
+    fill_box(1, $height, $width, 1, "=", "green");
+    for each $s in $stars { put($s.x, $s.y, "*", "bold bright_yellow"); }
+    put($basket - 2, $height - 1, "\\___/", "bold cyan");
+    put(2, 1, fill " CATCH   score {$score}   lives {$lives}   (q quits) ", "bold white on blue");
+    draw_screen();
+}
+
+fullscreen(false);
+show fill "Game over! You caught {$score} stars.";
+SEE: fn-fullscreen fn-get_key fn-draw_screen st-choose
+
+@@ prog-case-manager | Program: Cyberpunk Case Manager | programs | 0.0.2
+SUM: A window program that stores suspects, evidence and notes in memory and saves them to `case_database.txt`.
+DES: Windows: `main`, `suspects`, `evidence`, `notes`, `report`. Records are dictionaries in lists. Text elements are updated with [[fn-set_text]]; input is read with [[fn-get_input]] and [[fn-number]]. Errors are shown in a status text with [[st-try]].
+SEE: gui-window-tag fn-set_text fn-get_input st-write
+
+@@ prog-dead-frequency | Program: Dead Frequency | programs | 0.0.2
+SUM: A text adventure with five districts, turn-based fights, weapon upgrades and a high score saved in `dead_frequency_record.txt`.
+DES: A function asks for a number within a range and repeats until the entry is valid, using [[st-try]] and [[st-skip]]. Fights and shopping change game state with [[st-global]]. Random events use [[fn-random]].
+SEE: st-global fn-random st-try fn-ask
+
+@@ prog-markdown-observatory | Program: Markdown Observatory | programs | 0.0.2
+SUM: A window program that loads a Markdown file and shows its headings, list items and paragraphs as text.
+DES: Each line becomes a dictionary with a `type` and `text`, using [[fn-starts_with]] and [[fn-slice]]. A second window shows the structure of the document.
+SEE: fn-starts_with fn-slice gui-window-tag ex-read-file
+
+@@ prog-textpipe | Program: TEXTPIPE | programs | 0.0.2
+SUM: A menu-driven text tool that loads a file and counts, searches, sorts, trims and compares its lines.
+DES: Loads helper functions with [[st-use]]. Uses [[fn-map]], [[fn-filter]], [[fn-reduce]], [[fn-sort_by]], [[fn-pad_left]], [[st-choose]], [[st-unless]] and [[ex-conditional]]. Results are written to a separate file.
+SEE: st-use fn-map fn-filter st-choose
+
+@@ prog-wastedesk | Program: WASTE DESK | programs | 0.0.2
+SUM: A personal information program with tasks, notes, contacts, expenses, a journal and utilities, stored in text files.
+DES: Each record is a line with fields separated by `|`. Uses [[fn-split]], [[fn-join]], [[st-write]] and [[ex-read-file]].
+SEE: fn-split fn-join st-write ex-read-file

@@ -52,6 +52,16 @@ private:
     StmtP parseStep(bool increase);
     StmtP parseInsert();
     StmtP parseUse();
+    // v0.0.6 (second batch)
+    StmtP parseSwap();
+    StmtP parseAssert();
+    StmtP parseRetry();
+    StmtP parseWhen();
+    StmtP parseStopWatching();
+    StmtP parseTransaction();
+    StmtP parseAbort();
+    StmtP parseUndo();
+    ExprP parseWatchPath();
     // v0.0.3 text interpolation:  fill "Hello, {$name}!"
     ExprP buildTemplate(const std::string& raw, int line);
     ExprP parseEmbedded(const std::string& text, int line);

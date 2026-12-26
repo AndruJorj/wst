@@ -1,0 +1,941 @@
+@@ op-add | Operator + (add numbers) | ops | 0.0.1
+SUM: Adds two numbers.
+SYN: number + number
+RET: number
+EX: Adding numbers
+show 2 + 3;
+ERR: A number and a list
+show 1 + [2];
+SEE: op-join-text op-join-lists op-subtract op-plus-assign
+
+@@ op-join-text | Operator + (join text) | ops | 0.0.1
+SUM: Joins two values into one text value when at least one of them is text.
+SYN: text + value
+SYN: value + text
+RET: text
+DES: The value that is not text is converted to text in the way [[st-show]] would display it.
+EX: Text and a number
+show "Total: " + 5;
+EX: A number and text
+show 5 + " items";
+EX: Text and a boolean
+show "is " + true;
+SEE: op-add op-join-lists fn-text
+
+@@ op-join-lists | Operator + (join lists) | ops | 0.0.1
+SUM: Joins two lists into a new list.
+SYN: list + list
+RET: list
+DES: Neither original list is changed.
+EX: Joining two lists
+show [1, 2] + [3];
+SEE: op-add op-join-text st-add
+
+@@ op-subtract | Operator - (subtract) | ops | 0.0.1
+SUM: Subtracts the right number from the left number.
+SYN: number - number
+RET: number
+EX: Subtracting
+show 10 - 4;
+ERR: Text used with -
+show "a" - 1;
+SEE: op-negate op-minus-assign
+
+@@ op-multiply | Operator * (multiply) | ops | 0.0.1
+SUM: Multiplies two numbers.
+SYN: number * number
+RET: number
+EX: Multiplying
+show 6 * 7;
+SEE: op-repeat-text op-times-assign
+
+@@ op-repeat-text | Operator * (repeat text) | ops | 0.0.1
+SUM: Repeats text a whole number of times.
+SYN: text * number
+RET: text
+DES: The number must be whole and not negative. The result may not be longer than 100,000,000 bytes.
+EX: Repeating text
+show "ab" * 3;
+ERR: A negative count
+show "ab" * -1;
+SEE: op-multiply
+
+@@ op-divide | Operator / (divide) | ops | 0.0.1
+SUM: Divides the left number by the right number.
+SYN: number / number
+RET: number
+DES: The result keeps its fraction.
+EX: Dividing
+show 10 / 4;
+ERR: Dividing by zero
+show 1 / 0;
+SEE: op-remainder op-divide-assign
+
+@@ op-remainder | Operator % (remainder) | ops | 0.0.1
+SUM: Gives the remainder of dividing the left number by the right number.
+SYN: number % number
+RET: number
+DES: The result has the sign of the left number. Decimal numbers are allowed.
+EX: A whole remainder
+show 7 % 3;
+EX: A negative left number
+show -7 % 3;
+EX: A decimal remainder
+show 7.5 % 2;
+ERR: A remainder with zero
+show 5 % 0;
+SEE: op-divide op-remainder-assign
+
+@@ op-power | Operator ^ (power) | ops | 0.0.1
+SUM: Raises the left number to the power of the right number.
+SYN: number ^ number
+RET: number
+DES: `^` groups from right to left: `2 ^ 3 ^ 2` is `2 ^ (3 ^ 2)`. It binds tighter than unary minus: `-2 ^ 2` is `-(2 ^ 2)`.
+EX: A power
+show 2 ^ 10;
+EX: Groups from the right
+show 2 ^ 3 ^ 2;
+EX: Unary minus applies last
+show -2 ^ 2;
+EX: A negative exponent
+show 2 ^ -1;
+SEE: op-negate op-precedence op-power-assign fn-sqrt
+
+@@ op-negate | Operator - (negate) | ops | 0.0.1
+SUM: Changes the sign of a number.
+SYN: -number
+RET: number
+EX: Negating a variable
+$x = 5;
+show -$x;
+ERR: Negating text
+show -"a";
+SEE: op-subtract op-power
+
+@@ op-eq | Operator == (equal) | ops | 0.0.1
+SUM: Is true when two values are equal.
+SYN: value == value
+RET: boolean
+DES: Values of different types are never equal. Lists are equal when they have the same items in the same order. Dictionaries are equal when they have the same keys with equal values, in any order.
+EX: Numbers
+show 1 == 1.0;
+EX: A number and text
+show 1 == "1";
+EX: Two lists
+show [1, 2] == [1, 2];
+EX: Two dictionaries with keys in a different order
+show { a: 1; b: 2; } == { b: 2; a: 1; };
+SEE: op-neq op-lt
+
+@@ op-neq | Operator != (not equal) | ops | 0.0.1
+SUM: Is true when two values are not equal.
+SYN: value != value
+RET: boolean
+EX: Different numbers
+show 1 != 2;
+SEE: op-eq
+
+@@ op-lt | Operator < (less than) | ops | 0.0.1
+SUM: Is true when the left value is smaller than the right value.
+SYN: number < number
+SYN: text < text
+RET: boolean
+DES: Text is compared byte by byte, so every upper-case letter is smaller than every lower-case letter.
+EX: Numbers
+show 1 < 2;
+EX: Text
+show "apple" < "banana";
+EX: Upper case before lower case
+show "Z" < "a";
+ERR: A number and text
+show 1 < "a";
+SEE: op-gt op-le op-ge
+
+@@ op-gt | Operator > (greater than) | ops | 0.0.1
+SUM: Is true when the left value is larger than the right value.
+SYN: number > number
+SYN: text > text
+RET: boolean
+EX: Numbers
+show 5 > 3;
+SEE: op-lt op-ge
+
+@@ op-le | Operator <= (less or equal) | ops | 0.0.1
+SUM: Is true when the left value is smaller than or equal to the right value.
+SYN: number <= number
+SYN: text <= text
+RET: boolean
+EX: Equal numbers
+show 3 <= 3;
+SEE: op-lt op-ge
+
+@@ op-ge | Operator >= (greater or equal) | ops | 0.0.1
+SUM: Is true when the left value is larger than or equal to the right value.
+SYN: number >= number
+SYN: text >= text
+RET: boolean
+EX: Equal numbers
+show 3 >= 3;
+SEE: op-gt op-le
+
+@@ op-and | Operator and | ops | 0.0.1
+SUM: Is true when both sides are true.
+SYN: boolean and boolean
+RET: boolean
+DES: If the left side is `false`, the right side is not evaluated. Both sides must be booleans.
+EX: Both true
+show true and true;
+EX: The right side is skipped
+show false and nothing_here();
+ERR: A number on the left
+show 1 and true;
+SEE: op-or op-not condition-boolean
+
+@@ op-or | Operator or | ops | 0.0.1
+SUM: Is true when at least one side is true.
+SYN: boolean or boolean
+RET: boolean
+DES: If the left side is `true`, the right side is not evaluated. Both sides must be booleans.
+EX: One side true
+show false or true;
+EX: The right side is skipped
+show true or nothing_here();
+SEE: op-and op-not
+
+@@ op-not | Operator not | ops | 0.0.1
+SUM: Changes `true` to `false` and `false` to `true`.
+SYN: not boolean
+RET: boolean
+DES: `not` applies to everything to its right up to the next `and` or `or`, so `not 1 > 2` means `not (1 > 2)`.
+EX: Negating a boolean
+show not true;
+EX: Applies to a whole comparison
+show not 1 > 2;
+ERR: A number
+show not 1;
+SEE: op-and op-or op-precedence
+
+@@ op-index-list | List position [ ] | ops | 0.0.1
+SUM: Reads the item at a position in a list.
+SYN: list[position]
+RET: the item
+DES: The position must be a whole number from 1 to the length of the list.
+EX: Reading the second item
+$a = ["x", "y", "z"];
+show $a[2];
+ERR: A position past the end
+$a = [1, 2, 3];
+show $a[4];
+ERR: A position that is not whole
+$a = [1, 2, 3];
+show $a[1.5];
+SEE: list-positions op-index-assign op-index-nested type-list
+
+@@ op-index-nested | Nested positions | ops | 0.0.1
+SUM: Several `[ ]` in a row read a list inside a list.
+SYN: list[row][column]
+EX: Reading from a list of lists
+$grid = [[1, 2], [3, 4]];
+show $grid[2][1];
+SEE: op-index-list
+
+@@ op-index-text | Text position [ ] | ops | 0.0.1
+SUM: Reads one character of a text value.
+SYN: text[position]
+RET: text of one character
+DES: Positions start at 1. Text cannot be changed by assigning to a position.
+EX: Reading a character
+$s = "hello";
+show $s[1];
+ERR: A position past the end
+$s = "hello";
+show $s[9];
+ERR: Assigning into text
+$s = "hello";
+$s[1] = "j";
+SEE: op-index-list fn-slice
+
+@@ op-index-dict | Dictionary key [ ] | ops | 0.0.1
+SUM: Reads the value stored under a key of a dictionary.
+SYN: dictionary[key]
+RET: the value
+DES: The key is converted to text. Use this form when the key is held in a variable.
+EX: Reading with a key in a variable
+$d = { colour: "red"; };
+$k = "colour";
+show $d[$k];
+ERR: A key that does not exist
+$d = { a: 1; };
+show $d["b"];
+SEE: op-dot op-index-assign dictionary-keys-text fn-contains
+
+@@ op-dot | Dictionary key . | ops | 0.0.1
+SUM: Reads the value stored under a name in a dictionary.
+SYN: dictionary.name
+RET: the value
+EX: Reading a value
+$p = { name: "Alex"; };
+show $p.name;
+ERR: A name that does not exist
+$p = { name: "Alex"; };
+show $p.age;
+ERR: A dot on a list
+$a = [1, 2];
+show $a.size;
+SEE: op-dot-assign op-index-dict type-dictionary
+
+@@ op-dot-assign | Assign to a dictionary key | ops | 0.0.1
+SUM: Changes or adds a key of a dictionary.
+SYN: $dictionary.name = value;
+SYN: $dictionary["key"] = value;
+DES: If the key does not exist, it is added at the end.
+EX: Adding a key
+$p = { name: "Alex"; };
+$p.city = "London";
+show $p;
+EX: Changing a key
+$p = { name: "Alex"; };
+$p.name = "Sam";
+show $p.name;
+SEE: op-dot op-index-assign dictionary-order
+
+@@ op-index-assign | Assign to a list position | ops | 0.0.1
+SUM: Changes the item at a position in a list.
+SYN: $list[position] = value;
+DES: Assigning to the position just after the last item appends the value. Any other position outside the list is an error.
+EX: Changing an item
+$a = [1, 2, 3];
+$a[2] = "two";
+show $a;
+EX: Appending by assigning past the end
+$a = [1, 2];
+$a[3] = 3;
+show $a;
+ERR: A position far past the end
+$a = [1, 2];
+$a[9] = 3;
+SEE: list-positions op-index-list st-add st-insert
+
+@@ op-parentheses | Parentheses ( ) | ops | 0.0.1
+SUM: Groups part of an expression so it is evaluated first.
+SYN: (expression)
+EX: Changing the order
+show (2 + 3) * 4;
+EX: Without parentheses
+show 2 + 3 * 4;
+SEE: op-precedence
+
+@@ op-precedence | Operator precedence | ops | 0.0.1
+SUM: The order in which operators in one expression are applied, from first to last.
+NOTE: 1. Position `[ ]` and key `.name`.
+NOTE: 2. Power `^`, from right to left.
+NOTE: 3. Unary minus `-`.
+NOTE: 4. `*`, `/`, `%`, from left to right.
+NOTE: 5. `+`, `-`, from left to right.
+NOTE: 6. `==`, `!=`, `<`, `>`, `<=`, `>=`, from left to right.
+NOTE: 7. `not`.
+NOTE: 8. `and`.
+NOTE: 9. `or`.
+EX: Multiplication before addition
+show 2 + 3 * 4;
+EX: Comparison before and
+show 1 < 2 and 3 < 4;
+SEE: op-parentheses op-power op-not
+
+@@ op-plus-assign | Operator += | ops | 0.0.1
+SUM: Adds a value to a variable, list position or dictionary key and stores the result.
+SYN: $target += value;
+DES: Equivalent to `$target = $target + value;`. It follows the rules of [[op-add]], [[op-join-text]] and [[op-join-lists]].
+EX: Adding to a number
+$n = 5;
+$n += 2;
+show $n;
+EX: Joining text
+$s = "ab";
+$s += "cd";
+show $s;
+SEE: op-add st-increase
+
+@@ op-minus-assign | Operator -= | ops | 0.0.1
+SUM: Subtracts a value from a variable, list position or dictionary key and stores the result.
+SYN: $target -= value;
+EX: Subtracting
+$n = 5;
+$n -= 2;
+show $n;
+SEE: op-subtract st-decrease
+
+@@ op-times-assign | Operator *= | ops | 0.0.1
+SUM: Multiplies a variable, list position or dictionary key by a value and stores the result.
+SYN: $target *= value;
+EX: Multiplying
+$n = 5;
+$n *= 3;
+show $n;
+SEE: op-multiply
+
+@@ op-divide-assign | Operator /= | ops | 0.0.1
+SUM: Divides a variable, list position or dictionary key by a value and stores the result.
+SYN: $target /= value;
+EX: Dividing
+$n = 10;
+$n /= 4;
+show $n;
+SEE: op-divide
+
+@@ op-remainder-assign | Operator %= | ops | 0.0.2
+SUM: Replaces a variable, list position or dictionary key with its remainder after division.
+SYN: $target %= value;
+EX: Taking a remainder
+$n = 17;
+$n %= 5;
+show $n;
+SEE: op-remainder
+
+@@ op-power-assign | Operator ^= | ops | 0.0.2
+SUM: Raises a variable, list position or dictionary key to a power and stores the result.
+SYN: $target ^= value;
+EX: Raising to a power
+$n = 2;
+$n ^= 3;
+show $n;
+SEE: op-power
+
+@@ st-assign | Assignment = | stmt | 0.0.1
+SUM: Stores a value in a variable, list position or dictionary key.
+SYN: $variable = expression;
+SYN: $list[position] = expression;
+SYN: $dictionary.key = expression;
+DES: The expression is evaluated first. The variable is created if it does not exist.
+DES: Inside a function, assigning to a variable creates a local variable unless the variable was declared with [[st-global]].
+EX: Creating a variable
+$x = 3 * 4;
+show $x;
+SEE: syntax-variable value-copy op-index-assign op-dot-assign st-global
+
+@@ st-show | show | stmt | 0.0.1
+SUM: Prints values on one line, followed by a line break.
+SYN: show value;
+SYN: show value, value, ...;
+SYN: show;
+DES: Each value is converted to text. Several values are separated by one space.
+DES: Inside lists and dictionaries, text is shown in double quotes. Text on its own is shown without quotes.
+EX: One value
+show "Hello";
+EX: A list shows its text items in quotes
+show ["a", "b"];
+SEE: st-show-multiple st-show-empty fn-show_inline number-display
+
+@@ st-show-multiple | show with several values | stmt | 0.0.1
+SUM: Values separated by commas are printed on one line with a space between them.
+SYN: show a, b, c;
+EX: Three values
+show "x =", 5, true;
+SEE: st-show
+
+@@ st-show-empty | show with no values | stmt | 0.0.1
+SUM: `show;` prints an empty line.
+SYN: show;
+EX: A blank line between two lines
+show "above";
+show;
+show "below";
+SEE: st-show
+
+@@ st-call | Call a function as a statement | stmt | 0.0.1
+SUM: A function call written as a statement. Its result is discarded.
+SYN: name(arguments);
+SYN: name argument, argument;
+DES: With parentheses, the call looks like it does in an expression. Without parentheses, the arguments follow the name and are separated by commas. See [[uf-call-command]].
+EX: A call with parentheses
+function hello $n { show "Hello, " + $n; }
+hello("Alex");
+SEE: uf-call-command uf-call-parens
+
+@@ st-if | if | stmt | 0.0.1
+SUM: Runs a block when a condition is true.
+SYN: if condition {
+SYN:     statements
+SYN: }
+DES: The condition must be `true` or `false`. See [[condition-boolean]].
+EX: A true condition
+if 3 > 2 {
+    show "yes";
+}
+EX: A false condition
+if 3 < 2 {
+    show "yes";
+}
+SEE: st-else st-else-if st-unless condition-boolean
+
+@@ st-else | else | stmt | 0.0.1
+SUM: Runs a block when the `if` condition before it was false.
+SYN: if condition { ... } else { ... }
+EX: The else block runs
+if 1 > 2 {
+    show "one";
+} else {
+    show "two";
+}
+SEE: st-if st-else-if
+
+@@ st-else-if | else if | stmt | 0.0.1
+SUM: Tests a second condition when the first was false.
+SYN: if condition { ... } else if condition { ... } else { ... }
+DES: Any number of `else if` parts may follow `if`. The first true condition runs and the rest are skipped.
+EX: The second condition is true
+$n = 15;
+if $n < 10 {
+    show "small";
+} else if $n < 20 {
+    show "medium";
+} else {
+    show "large";
+}
+SEE: st-if st-else
+
+@@ st-unless | unless | stmt | 0.0.2
+SUM: Runs a block when a condition is false.
+SYN: unless condition { ... }
+SYN: unless condition { ... } else { ... }
+DES: The condition must be a boolean. An `else` block runs when the condition is true.
+EX: A false condition
+unless 1 > 2 {
+    show "not greater";
+}
+EX: With else
+unless 1 < 2 {
+    show "a";
+} else {
+    show "b";
+}
+SEE: st-if st-until
+
+@@ st-repeat | repeat | stmt | 0.0.1
+SUM: Runs a block a fixed number of times.
+SYN: repeat count times { ... }
+DES: The count is evaluated once. A fractional count is cut down to a whole number. A count of 0 or less runs the block zero times.
+EX: Three times
+repeat 3 times {
+    show "hi";
+}
+ERR: A count that is not a number
+repeat "x" times {
+    show 1;
+}
+SEE: kw-times st-while st-stop st-skip
+
+@@ st-while | while | stmt | 0.0.1
+SUM: Repeats a block as long as a condition is true.
+SYN: while condition { ... }
+DES: The condition is tested before each run of the block.
+EX: Counting up
+$n = 1;
+while $n <= 3 {
+    show $n;
+    $n += 1;
+}
+SEE: st-until st-repeat st-stop st-skip
+
+@@ st-until | until | stmt | 0.0.2
+SUM: Repeats a block until a condition becomes true.
+SYN: until condition { ... }
+DES: The condition is tested before each run of the block. The block runs while the condition is false.
+EX: Counting up
+$n = 1;
+until $n > 3 {
+    show $n;
+    $n += 1;
+}
+SEE: st-while st-unless
+
+@@ st-stop | stop | stmt | 0.0.1
+SUM: Leaves the innermost loop.
+SYN: stop;
+DES: Can be used inside `repeat`, `while`, `until` and `for each`. Using it outside a loop is an error.
+EX: Leaving a loop early
+for each $i from 1 to 5 {
+    if $i == 3 { stop; }
+    show $i;
+}
+ERR: Used outside a loop
+stop;
+SEE: st-skip st-while st-for-each-list
+
+@@ st-skip | skip | stmt | 0.0.1
+SUM: Ends the current round of the innermost loop and starts the next round.
+SYN: skip;
+DES: Using it outside a loop is an error.
+EX: Skipping one round
+for each $i from 1 to 4 {
+    if $i == 2 { skip; }
+    show $i;
+}
+ERR: Used outside a loop
+skip;
+SEE: st-stop
+
+@@ st-for-each-list | for each over a list | stmt | 0.0.1
+SUM: Runs a block once for each item of a list.
+SYN: for each $item in list { ... }
+DES: The loop variable holds the current item. The list is copied when the loop starts, so changing the list inside the block does not change the rounds.
+DES: After the loop, the variable keeps the last value it had.
+EX: Showing each item
+for each $c in ["red", "green"] {
+    show $c;
+}
+EX: The variable after the loop
+for each $n in [1, 2, 3] {
+}
+show $n;
+SEE: for-each-dictionary for-each-text for-each-task for-each-where for-each-counting kw-each kw-in
+
+@@ for-each-dictionary | for each over a dictionary | stmt | 0.0.1
+SUM: Runs a block once for each key of a dictionary.
+SYN: for each $key in dictionary { ... }
+DES: The keys come in the order they were added. Read the values with [[op-index-dict]].
+EX: Showing keys and values
+$d = { a: 1; b: 2; };
+for each $k in $d {
+    show $k, $d[$k];
+}
+SEE: st-for-each-list fn-pairs fn-keys
+
+@@ for-each-text | for each over text | stmt | 0.0.1
+SUM: Runs a block once for each character of a text value.
+SYN: for each $ch in text { ... }
+DES: Each character is one byte, shown as text of length 1.
+EX: Showing each character
+for each $ch in "abc" {
+    show $ch;
+}
+SEE: st-for-each-list
+
+@@ for-each-counting | for each from ... to | stmt | 0.0.2
+SUM: Runs a block once for each whole number from a start to an end, inclusive.
+SYN: for each $i from start to end { ... }
+DES: Both bounds must be whole numbers. No list is created; the numbers are produced one at a time.
+DES: If the start is larger than the end, the loop counts down by 1.
+EX: Counting up
+for each $i from 1 to 3 {
+    show $i;
+}
+EX: Counting down
+for each $i from 3 to 1 {
+    show $i;
+}
+ERR: A bound that is not whole
+for each $i from 1 to 2.5 {
+    show $i;
+}
+SEE: for-each-counting-by kw-from kw-to fn-range
+
+@@ for-each-counting-by | for each from ... to ... by | stmt | 0.0.2
+SUM: Counts with a step other than 1.
+SYN: for each $i from start to end by step { ... }
+DES: The step may be negative. If the step points away from the end, the block does not run. A step of 0 is an error.
+EX: Counting by 2
+for each $i from 1 to 9 by 2 {
+    show $i;
+}
+EX: Counting down by 2
+for each $i from 10 to 1 by -4 {
+    show $i;
+}
+ERR: A step of zero
+for each $i from 1 to 3 by 0 {
+    show $i;
+}
+SEE: for-each-counting kw-by
+
+@@ for-each-where | for each ... where | stmt | 0.0.4
+SUM: Runs the block only for items that pass a test.
+SYN: for each $item in list where condition { ... }
+SYN: for each $i from a to b where condition { ... }
+DES: The condition is tested for every item, with the loop variable set. The condition must be a boolean.
+EX: Only even numbers
+for each $n in [1, 2, 3, 4] where $n % 2 == 0 {
+    show $n;
+}
+SEE: st-for-each-list kw-where ex-comprehension-where
+
+@@ for-each-task | for each over a task | stmt | 0.0.4
+SUM: Runs a block once for each value a task yields.
+SYN: for each $value in task { ... }
+DES: The task is resumed before each round. The loop ends when the task finishes. The value returned by the task function is not one of the items.
+EX: Looping over yielded values
+function three { yield "a"; yield "b"; yield "c"; }
+for each $v in new_task("three") {
+    show $v;
+}
+SEE: fn-new_task fn-resume fn-yield type-task
+
+@@ st-choose | choose | stmt | 0.0.2
+SUM: Compares one value with several alternatives and runs the matching block.
+SYN: choose value {
+SYN:     when alternative, alternative { ... }
+SYN:     otherwise { ... }
+SYN: }
+DES: The value is evaluated once. The `when` parts are tested in order, and the first one that has an alternative equal to the value runs. Equality follows [[op-eq]].
+DES: If nothing matches and there is no `otherwise`, nothing runs.
+EX: Choosing by text
+$day = "sat";
+choose $day {
+    when "sat", "sun" { show "weekend"; }
+    otherwise { show "weekday"; }
+}
+EX: No match and no otherwise
+choose 5 {
+    when 1 { show "one"; }
+}
+SEE: kw-when kw-otherwise op-eq
+
+@@ st-increase | increase | stmt | 0.0.2
+SUM: Adds 1, or a given amount, to a variable.
+SYN: increase $target;
+SYN: increase $target by amount;
+DES: Equivalent to `$target += 1;` or `$target += amount;`.
+EX: Adding 1
+$n = 5;
+increase $n;
+show $n;
+EX: Adding an amount
+$n = 5;
+increase $n by 10;
+show $n;
+SEE: st-decrease op-plus-assign kw-by
+
+@@ st-decrease | decrease | stmt | 0.0.2
+SUM: Subtracts 1, or a given amount, from a variable.
+SYN: decrease $target;
+SYN: decrease $target by amount;
+DES: Equivalent to `$target -= 1;` or `$target -= amount;`.
+EX: Subtracting 1
+$n = 5;
+decrease $n;
+show $n;
+EX: Subtracting an amount
+$n = 5;
+decrease $n by 2;
+show $n;
+SEE: st-increase op-minus-assign kw-by
+
+@@ st-add | add ... to | stmt | 0.0.1
+SUM: Appends a value to the end of a list.
+SYN: add value to $list;
+DES: The list is changed in place. The target can also be a list inside a dictionary or another list.
+EX: Appending
+$a = [1, 2];
+add 3 to $a;
+show $a;
+ERR: The target is not a list
+$a = "text";
+add 1 to $a;
+SEE: st-insert st-remove-list kw-to
+
+@@ st-insert | insert ... into | stmt | 0.0.2
+SUM: Puts a value into a list at a position.
+SYN: insert value into $list at position;
+SYN: insert value into $list;
+DES: Items from that position on move one place later. Without `at`, the value is added at the end. Valid positions are 1 to the length plus 1.
+EX: Inserting at position 2
+$a = [1, 3];
+insert 2 into $a at 2;
+show $a;
+EX: Inserting at the end
+$a = [1, 2];
+insert 3 into $a;
+show $a;
+ERR: A position outside the list
+$a = [1, 2];
+insert 9 into $a at 99;
+SEE: st-add kw-into kw-at
+
+@@ st-remove-list | remove from a list | stmt | 0.0.1
+SUM: Removes the item at a position from a list.
+SYN: remove position from $list;
+DES: Later items move one place earlier.
+EX: Removing the first item
+$a = ["a", "b", "c"];
+remove 1 from $a;
+show $a;
+ERR: A position outside the list
+$a = [1, 2];
+remove 5 from $a;
+SEE: st-remove-dict st-add kw-from
+
+@@ st-remove-dict | remove from a dictionary | stmt | 0.0.1
+SUM: Removes a key and its value from a dictionary.
+SYN: remove "key" from $dictionary;
+EX: Removing a key
+$d = { a: 1; b: 2; };
+remove "a" from $d;
+show $d;
+ERR: A key that does not exist
+$d = { a: 1; };
+remove "z" from $d;
+SEE: st-remove-list op-dot-assign
+
+@@ st-global | global | stmt | 0.0.1
+SUM: Makes a variable inside a function refer to the global variable of the same name.
+SYN: global $name;
+SYN: global $a, $b;
+DES: Without `global`, assigning inside a function creates a local variable. Reading a global variable never needs `global`.
+EX: Changing a global variable from a function
+$count = 0;
+function bump { global $count; $count += 1; }
+bump();
+show $count;
+SEE: uf-local-variables uf-global-variables st-assign
+
+@@ st-return | return | stmt | 0.0.1
+SUM: Ends a function and gives back a value.
+SYN: return value;
+SYN: return;
+DES: `return;` gives back `nothing`. `return` outside a function is an error.
+EX: Returning a value
+function double $x { return $x * 2; }
+show double(4);
+ERR: return outside a function
+return 1;
+SEE: uf-return-value uf-no-return uf-define
+
+@@ st-throw | throw | stmt | 0.0.1
+SUM: Raises an error with a message.
+SYN: throw value;
+DES: The value is converted to text and becomes the error message. If no `try` catches it, the program stops. See [[err-uncaught]].
+EX: Throwing and catching
+try {
+    throw "something went wrong";
+} catch {
+    show $error;
+}
+ERR: An uncaught throw
+throw "stop here";
+SEE: st-try st-catch err-uncaught
+
+@@ st-try | try | stmt | 0.0.1
+SUM: Runs a block and handles any error raised inside it.
+SYN: try { ... } catch { ... }
+DES: A `try` block must be followed by `catch`. If an error occurs, the rest of the `try` block is skipped and the `catch` block runs.
+DES: [[fn-quit]] is not an error and is not caught.
+EX: Catching a division by zero
+try {
+    show 1 / 0;
+} catch {
+    show "failed";
+}
+SEE: st-catch st-throw err-error-variable
+
+@@ st-catch | catch | stmt | 0.0.1
+SUM: The block of a `try` statement that runs after an error.
+SYN: catch { ... }
+SYN: catch $name { ... }
+DES: The error message is stored in `$error`, or in the variable named after `catch`. See [[err-error-variable]].
+EX: Naming the error variable
+try {
+    throw "oops";
+} catch $problem {
+    show $problem;
+}
+SEE: st-try err-error-variable
+
+@@ err-error-variable | The error variable | err | 0.0.1
+SUM: In a `catch` block, the message of the error is stored in `$error` unless another name is given.
+EX: The default name
+try { show 1 / 0; } catch { show $error; }
+EX: A chosen name
+try { show 1 / 0; } catch $e { show $e; }
+DES: The variable keeps its value after the `catch` block.
+SEE: st-catch st-try
+
+@@ err-uncaught | Uncaught errors | err | 0.0.1
+SUM: An error that no `try` catches stops the program.
+DES: The message is printed to the error output as `Error on line N: message`, followed by the source line. Output already printed stays. The exit status is 1.
+EX: A program that stops with an error
+show "before";
+show 1 / 0;
+show "after";
+FAIL:
+SEE: st-try exit-codes err-syntax
+
+@@ err-syntax | Syntax errors | err | 0.0.1
+SUM: An error found while reading the program, before anything runs.
+DES: When a program has a syntax error, none of it runs. The message names the line.
+EX: Nothing runs when a later line has an error
+show "this is not printed";
+show 1 +;
+FAIL:
+SEE: cmd-check err-uncaught
+
+@@ st-write | write ... to file | stmt | 0.0.1
+SUM: Writes text to a file, replacing the file if it exists.
+SYN: write value to file path;
+DES: The value is converted to text. The path is relative to the directory wst was started in.
+EX: Writing and reading back
+write "hello" to file "note.txt";
+show read file "note.txt";
+ERR: A file that cannot be opened
+write "x" to file "no_such_folder/a.txt";
+SEE: st-append ex-read-file fn-file_exists fn-delete_file kw-file
+
+@@ st-append | append ... to file | stmt | 0.0.1
+SUM: Adds text to the end of a file, creating the file if it does not exist.
+SYN: append value to file path;
+EX: Appending twice
+write "a" to file "log.txt";
+append "b" to file "log.txt";
+show read file "log.txt";
+SEE: st-write ex-read-file
+
+@@ st-use | use | stmt | 0.0.2
+SUM: Runs another wst file once, so its functions and variables become available.
+SYN: use "file.wst";
+DES: The file is read and run at the point of the `use` statement, in the global scope. Its functions and windows are registered first.
+DES: A file named twice is loaded once. `use` may only appear at the top level of a program, not inside a function.
+DES: An error inside the used file names the file and its line.
+EX: Using a helper file
+write "function shout $t { return uppercase($t) + \"!\"; }" to file "helper.wst";
+use "helper.wst";
+show shout("hi");
+ERR: A file that does not exist
+use "missing_file.wst";
+SEE: st-use-once file-paths
+
+@@ st-use-once | use loads a file once | stmt | 0.0.2
+SUM: A second `use` of the same file name does nothing.
+EX: Loading twice
+write "show \"loaded\";" to file "once.wst";
+use "once.wst";
+use "once.wst";
+SEE: st-use
+
+@@ file-paths | File paths | files | 0.0.1
+SUM: File names are relative to the directory wst was started in.
+DES: This applies to [[st-write]], [[st-append]], [[ex-read-file]], [[st-use]], [[fn-file_exists]], [[fn-delete_file]] and [[fn-read_lines]]. An absolute path may also be used.
+SEE: st-write ex-read-file st-use
+
+@@ st-open-window | open window | stmt | 0.0.1
+SUM: Shows a declared window.
+SYN: open window name;
+SYN: open window "name";
+DES: The name may be written with or without quotes. Opening a window that is already open does nothing. Opening a name that was never declared is an error.
+ERR: Opening a window that does not exist
+open window nowhere;
+SEE: st-close-window st-window gui-auto-open
+
+@@ st-close-window | close window | stmt | 0.0.1
+SUM: Closes an open window.
+SYN: close window name;
+DES: When no windows are open, the program ends.
+SEE: st-open-window st-window
+
+@@ st-window | window declaration | stmt | 0.0.1
+SUM: Declares a window, with its title, size and contents.
+SYN: <window name>
+SYN:     size { ... }
+SYN:     title { ... }
+SYN:     body { ... }
+SYN: </window>
+DES: Declaring a window does not show it. See [[gui-window-tag]].
+SEE: gui-window-tag st-open-window

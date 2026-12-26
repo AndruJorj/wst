@@ -1,0 +1,10 @@
+tests/_tree/
+  docs/
+    intro.md (3 bytes)
+    old/
+      empty.md (0 bytes)
+  readme.txt (11 bytes)
+  src/
+    main.wst (10 bytes)
+total: 24 bytes
+false

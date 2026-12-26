@@ -1,0 +1,23 @@
+# run(): text goes through the shell
+$r = run("echo hello");
+show keys($r);
+show "[" + $r.output + "]", "[" + $r.errors + "]", $r.status, $r.ok;
+$r = run("exit 3");
+show $r.status, $r.ok, "[" + $r.output + "]";
+$r = run("echo oops 1>&2; exit 2");
+show "[" + $r.output + "]", "[" + $r.errors + "]", $r.status, $r.ok;
+$r = run("echo out; echo err 1>&2");
+show "[" + $r.output + "]", "[" + $r.errors + "]";
+# pipes and quotes work as in a terminal
+show run("echo 'a b  c' | tr a-z A-Z").output;
+show run("printf 'x\\ny\\nz\\n' | wc -l | tr -d ' '").output;
+# the shell reports a missing command as status 127
+$r = run("definitely_not_a_command_xyz");
+show $r.status, $r.ok, contains($r.errors, "not found");
+# a program killed by a signal gives 128 + the signal number, like a shell
+show run("kill -9 $$").status;
+# empty output
+show "[" + run("true").output + "]", run("true").ok;
+# the answer can be used like any dictionary
+$r = run("echo fine");
+if $r.ok { show "ok:", trim($r.output); } else { show "failed"; }

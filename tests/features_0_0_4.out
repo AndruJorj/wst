@@ -1,0 +1,75 @@
+HI! true
+unless ok
+3
+1
+2
+8
+1 3 5 
+3 2 1 
+weekend almost weekday
+Hello, Ann! Yo, Bo.
+3628800
+[0, 1, 2, 3, 9]
+[2, 4, 6] [5, 9] 10 5
+[{n: "a", a: 1}, {n: "b", a: 2}]
+7 c [1, 2, 3] 2 true
+{a: 1, b: 2} [["x", 1]]
+Hello 005 ab.. |
+["a", "b"] ["the", "quick", "fox"] 65 B
+10 -1 24 19.50 2
+true false
+caught: Position 99 is outside the list. The list has 5 item(s), so you can insert at positions 1 to 6.
+caught: The function 'greet' needs 1 to 3 argument(s), but got 0.
+Hello, Ana! You have 2 items.
+Total: 58.50 in Oslo, n=4, list=["a", "b"]
+Spaced Ana and braces {literal} and X}Y
+no braces at all 
+multi
+line Ana
+nested call <b> and many
+plain {$name} stays literal
+Hi Ana!
+caught: The variable $missing has not been given a value yet.
+[10, 20, 30, 40, 50, 60]
+[2, 4, 6]
+[9, 16, 25, 36]
+[1, 3, 5, 7, 9]
+[3, 2, 1]
+["A", "B", "C"]
+["A"]
+keep me [1, 2]
+[8, 9] 99
+div3: 3
+div3: 6
+i = 1
+i = 3
+3000000
+say 1
+say 2
+true false [1, 2] llo [[1, "a"], [2, "b"]] [[1, "x"], [2, "y"]] [1, 2, 3, 4]
+caught: A counting loop needs whole numbers, but the end is 2.5.
+caught: A counting loop cannot use a step of zero.
+task <task 1> ready
+1 2 waiting
+3 waiting done counting true
+caught: This task has already finished, so it cannot be resumed.
+got 1
+got 2
+got 3
+got 4
+[1, 2] [1, 2, 3]
+[100, 200, 300]
+15
+A step 1
+B step 1
+A step 2
+B step 2
+B step 3
+["A finished", "B finished"]
+caught: exploded failed
+caught: 'yield' can only be used inside a task. Make one with new_task("function_name") and run it with resume().
+caught: 'resume' needs a task (made with new_task), but got a number.
+i1 i2
+deep: Functions are nested more than 1000 leve
+Z step 1
+main ends

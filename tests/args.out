@@ -1,0 +1,8 @@
+["one", "two", "three"]
+3
+list
+args.wst
+arg: one
+arg: two
+arg: three
+still running

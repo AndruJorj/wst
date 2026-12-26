@@ -1,0 +1,7 @@
+$pattern = first(arguments());
+$found = 0;
+for each $line in lines(read_input()) {
+    if contains($line, $pattern) { increase $found; }
+}
+show "matches:", $found;
+unless $found > 0 { set_exit_status(1); }

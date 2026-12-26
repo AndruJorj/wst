@@ -1,0 +1,75 @@
+# Behaviour of dictionaries with more than a handful of keys: lookups, overwrites, removal, copies, order.
+$d = {};
+for each $i from 1 to 50 { $d["k" + $i] = $i * 10; }
+show length($d), $d["k1"], $d["k25"], $d["k50"], contains($d, "k50"), contains($d, "k51"), contains($d, "K1");
+try { show $d["k51"]; } catch { show "caught:", $error; }
+try { show $d.nope; } catch { show "caught:", $error; }
+$d["k25"] = "changed";
+$d["k25"] += "!";
+show $d["k25"], length($d);
+for each $i from 1 to 50 where $i % 7 == 0 { remove "k" + $i from $d; }
+show length($d), contains($d, "k7"), contains($d, "k8"), $d["k8"], get_or($d, "k49", "gone");
+show take(keys($d), 12), last(keys($d));
+$d["k7"] = "back";
+show last(keys($d)), $d["k7"], length($d);
+try { remove "nothing here" from $d; } catch { show "caught:", $error; }
+
+# copies are independent
+$e = $d;
+$e["k1"] = "copy";
+$e["new"] = 1;
+show $d["k1"], $e["k1"], contains($d, "new"), contains($e, "new"), length($d), length($e);
+
+# equality ignores order
+$p = {}; $q = {};
+for each $i from 1 to 20 { $p["a" + $i] = $i; }
+for each $i from 20 to 1 { $q["a" + $i] = $i; }
+show $p == $q, $p != $q;
+$q["a5"] = 0;
+show $p == $q;
+
+# a dictionary handed to a function is a copy
+function touch $dict { $dict["zz"] = 1; $dict["k1"] = "in function"; return length($dict); }
+show touch($d), contains($d, "zz"), $d["k1"];
+
+# literals: later duplicate keys win, order of first appearance is kept
+$lit = { a: 1; b: 2; c: 3; d: 4; e: 5; f: 6; g: 7; h: 8; i: 9; j: 10; a: "again"; };
+show length($lit), $lit.a, $lit.j, keys($lit);
+
+# library functions on bigger dictionaries
+show length(merge($p, $q)), first(pairs($p)), last(pairs($p));
+$recs = [];
+for each $i from 1 to 12 { add { id: $i; name: "n" + (13 - $i); score: ($i * 7) % 5; } to $recs; }
+show for each $r in sort_by($recs, "name") give $r.id;
+show for each $r in sort_by($recs, "score") give $r.name;
+$n = 0;
+for each $k in $p { $n += $p[$k]; }
+show $n;
+
+# remove everything, then start again
+for each $k in keys($p) { remove $k from $p; }
+show length($p), $p;
+$p["x"] = 1;
+show $p, contains($p, "a1");
+
+# numbers as keys are the same as their text
+$m = {};
+for each $i from 1 to 12 { $m[$i] = $i * $i; }
+show $m[5], $m["5"], contains($m, 12), contains($m, "12"), length($m);
+
+# nested structures
+$big = {};
+for each $i from 1 to 30 { $big["f" + $i] = { n: $i; tags: [$i, $i + 1]; }; }
+$big["f9"].n += 100;
+add "t" to $big["f9"].tags;
+show $big["f9"], $big["f30"].tags[2];
+
+# a large one
+$h = {};
+for each $i from 1 to 3000 { $h["key" + $i] = $i; }
+$s = 0;
+for each $i from 1 to 3000 { $s += $h["key" + $i]; }
+for each $i from 1 to 3000 where $i % 2 == 0 { remove "key" + $i from $h; }
+show length($h), $s, contains($h, "key2"), contains($h, "key3"), get_or($h, "key2999", 0), get_or($h, "key3000", "removed");
+$h["key2"] = "again";
+show last(keys($h)), $h["key2"], length($h);

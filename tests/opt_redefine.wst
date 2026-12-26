@@ -1,0 +1,45 @@
+# Functions can be defined while the program runs (inside a block); every call must use the newest definition.
+function who { return "original"; }
+show who();
+if true { function who { return "replaced"; } }
+show who();
+for each $i from 1 to 4 {
+    if $i == 2 { function who { return "again"; } }
+    if $i == 4 { function who { return "last"; } }
+    show $i, who();
+}
+function runner { return who(); }
+show runner();
+if true { function who { return "late"; } }
+show runner(), who();
+
+# a library name taken over while the program runs
+show first([1, 2]), length([1, 2, 3]), is_empty([]);
+if true { function first $x { return "my first"; } function is_empty $x { return "my is_empty"; } }
+show first([1, 2]), length([1, 2, 3]), is_empty([]);
+
+# calling something that does not exist yet, then defining it
+try { later(); } catch { show "caught:", $error; }
+if true { function later { return "now"; } }
+show later();
+try { map([1], "later_still"); } catch { show "caught:", $error; }
+
+# a call whose arguments define the function it calls
+function target $x { return "v1 of " + $x; }
+function maker $v {
+    if $v == 2 { function target $x { return "v2 of " + $x; } }
+    if $v == 3 { function target $x { return "v3 of " + $x; } }
+    return $v;
+}
+for each $k in [1, 2, 3, 1] { show $k, target(maker($k)); }
+
+# a function that redefines itself
+function once { function once { return "second time"; } return "first time"; }
+show once(), once(), once();
+
+# parameters change with the definition
+function shape $a { return "one: " + $a; }
+show shape(1);
+if true { function shape $a, $b { return "two: " + $a + $b; } }
+try { shape(1); } catch { show "caught:", $error; }
+show shape(1, 2);

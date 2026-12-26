@@ -1,0 +1,128 @@
+# How variables behave across functions. Reads fall back to the global; a plain assignment makes a local;
+# += / add / item assignment reach the global when there is no local; 'global' hands a name over.
+$g = "global g";
+$count = 0;
+$list = [1, 2];
+function read_global { return $g; }
+show read_global();
+function shadow { $g = "local g"; return $g; }
+show shadow(), $g;
+function modify_global { $count += 5; add 3 to $list; $list[1] = "first"; return $count; }
+show modify_global(), $count, $list;
+function local_then_compound { $count = 100; $count += 1; return $count; }
+show local_then_compound(), $count;
+function global_declared { global $count; $count = 42; return $count; }
+show global_declared(), $count;
+function global_midway { $count = "local"; global $count; $count = "now global"; return $count; }
+show global_midway(), $count;
+function read_before_global { $before = $count; global $count; $count = "set"; return $before; }
+show read_before_global(), $count;
+$x = "global x";
+function maybe_global $flag { $x = "local x"; if $flag { global $x; } $x = "assigned"; return $x; }
+show maybe_global(false), $x;
+show maybe_global(true), $x;
+function make_local { $only_local = 1; return $only_local; }
+show make_local();
+try { show $only_local; } catch { show "caught:", $error; }
+function reads_missing { return $never_set; }
+try { reads_missing(); } catch { show "caught:", $error; }
+function compound_missing { $never_set += 1; }
+try { compound_missing(); } catch { show "caught:", $error; }
+function add_missing { add 1 to $never_set; }
+try { add_missing(); } catch { show "caught:", $error; }
+
+# recursion: every call has its own variables
+function fact $n { if $n <= 1 { return 1; } $sub = fact($n - 1); return $n * $sub; }
+show fact(10);
+function fib $n { if $n < 2 { return $n; } return fib($n - 1) + fib($n - 2); }
+show fib(15);
+function depth $n { $mine = $n; if $n > 0 { depth($n - 1); } return $mine; }
+show depth(5);
+function is_even $n { if $n == 0 { return true; } return is_odd($n - 1); }
+function is_odd $n { if $n == 0 { return false; } return is_even($n - 1); }
+show is_even(10), is_odd(7), is_even(7);
+function forever $n { return forever($n + 1); }
+try { forever(1); } catch { show "caught:", substring($error, 1, 48); }
+
+# loop variables
+$i = "outer i";
+function loops { for each $i from 1 to 3 { $last = $i; } return [$i, $last]; }
+show loops(), $i;
+for each $i from 1 to 2 { }
+show $i;
+function loop_global { global $i; for each $i from 5 to 6 { } return $i; }
+show loop_global(), $i;
+
+# the variable of a list-building loop is only borrowed
+$q = "keep";
+$r = for each $q in [1, 2] give $q * 2;
+show $q, $r;
+function comp { $q = "local q"; $r = for each $q in [1, 2, 3] give $q + 1; return [$q, $r]; }
+show comp(), $q;
+function comp_new { $r = for each $fresh in [1, 2] give $fresh; try { return $fresh; } catch { return "gone: " + $error; } }
+show comp_new();
+function churn { $total = 0; for each $i in range(1, 1000) { $r = for each $tmp in [1, 2] give $tmp; $total += length($r); } return $total; }
+show churn();
+
+# the error variable
+function catcher { try { throw "boom"; } catch { return $error; } }
+show catcher();
+$error = "preexisting";
+try { throw "x"; } catch { show $error; }
+try { throw "y"; } catch $err { show $err; }
+show $error;
+function nested_try { try { try { throw "inner"; } catch { throw "outer from " + $error; } } catch { return $error; } }
+show nested_try();
+
+# parameters and defaults
+function params $a, $b = $a * 2, $c = $b + 1 { return [$a, $b, $c]; }
+show params(1), params(1, 5), params(1, 5, 9);
+function param_shadow $g { $g = $g + "!"; return $g; }
+show param_shadow("arg"), $g;
+function reassign_param $x { $x = [$x]; add 1 to $x; $x[1] = "one"; return $x; }
+show reassign_param(7), $x;
+try { params(); } catch { show "caught:", $error; }
+try { params(1, 2, 3, 4); } catch { show "caught:", $error; }
+try { nothere(1); } catch { show "caught:", $error; }
+try { params($unset_var, 1, 2, 3, 4); } catch { show "caught:", $error; }
+try { read_global(1); } catch { show "caught:", $error; }
+
+# functions that change the globals of their callers
+$trace = [];
+function note $m { add $m to $trace; return $m; }
+function triple { return note("a") + note("b") + note("c"); }
+show triple(), $trace;
+$total = 1;
+function bump_total { $total += 1; return $total; }
+show $total + bump_total(), $total;
+show bump_total() + $total, $total;
+
+# many variables in one function (more than a small scope holds inline)
+function many { $v1 = 1; $v2 = 2; $v3 = 3; $v4 = 4; $v5 = 5; $v6 = 6; $v7 = 7; $v8 = 8; $v9 = 9; $v10 = 10; $v11 = 11; $v12 = 12;
+    $v1 += $v12; $v7 *= 2; swap $v2, $v11; return [$v1, $v2, $v3, $v4, $v5, $v6, $v7, $v8, $v9, $v10, $v11, $v12]; }
+show many();
+function many_deep $n { $a1 = $n; $a2 = $n; $a3 = $n; $a4 = $n; $a5 = $n; $a6 = $n; $a7 = $n; $a8 = $n;
+    if $n > 0 { many_deep($n - 1); } return $a1 + $a8; }
+show many_deep(30);
+
+# retry and swap inside functions
+function retrying { retry 3 times { $got = $attempt; if $attempt < 3 { throw "no"; } } return $got; }
+show retrying();
+function swapping $p, $q { swap $p, $q; return [$p, $q]; }
+show swapping(1, 2);
+
+# tasks keep their own variables, and can reach the globals
+function counter $n { $running = 0; for each $k in range(1, $n) { $running += $k; yield $running; } return $running; }
+$t1 = new_task("counter", 3);
+$t2 = new_task("counter", 4);
+show resume($t1), resume($t2), resume($t1), resume($t2), resume($t1), resume($t2), resume($t2);
+$shared = 0;
+function bumper { $shared += 1; yield $shared; $shared += 10; yield $shared; global $shared; $shared = 0; yield "reset"; }
+$tb = new_task("bumper");
+show resume($tb), resume($tb), resume($tb), $shared;
+function task_deep $n { return task_deep($n + 1); }
+try { resume(new_task("task_deep", 1)); } catch { show "caught:", substring($error, 1, 48); }
+
+# helpers called by name see the same variables
+function plus_total $x { return $x + $total; }
+show map([1, 2, 3], "plus_total"), call("plus_total", 10);

@@ -1,0 +1,15 @@
+# run(list): no shell, every item is one argument
+show run(["echo", "a b", "c;d", "$HOME", "*", "x|y"]).output;
+show run(["echo", 1, true, 2.5]).output;
+show run(["printf", "%s|", "one", "two words", ""]).output;
+show run(["sort"], "z\ny\n").output;
+$r = run(["no_such_program_xyz"]);
+show $r.status, $r.ok, "[" + $r.output + "]";
+show $r.errors;
+$r = run(["sh", "-c", "echo to-err 1>&2; exit 9"]);
+show $r.status, "[" + $r.errors + "]";
+# a list can be built in code
+$words = ["echo"];
+add "built" to $words;
+add "list" to $words;
+show run($words).output;

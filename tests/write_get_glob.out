@@ -1,0 +1,16 @@
+["one", "2", "three"] 12
+0
+caught: 'write_lines' needs a list, but got a string.
+caught: Could not open the file "wgg_no_such_folder/x.txt" for writing.
+caught: 'write_lines' needs text, but got a number.
+Ana red 0
+20 x x
+caught: 'get_or' works on dictionaries and lists, not a string.
+caught: 'get_or' needs a number, but got a string.
+["wgg_sprites/a.png", "wgg_sprites/ab.png", "wgg_sprites/b.png"]
+["wgg_sprites/a.png", "wgg_sprites/b.png"]
+["wgg_sprites/a.png", "wgg_sprites/ab.png", "wgg_sprites/b.png", "wgg_sprites/c.PNG", "wgg_sprites/notes.txt"]
+["wgg_sprites/.hidden.png"]
+["wgg_sprites/c.PNG"] [] []
+["wgg_sprites/notes.txt"] []
+caught: 'glob' only allows * and ? in the last part of the path, like "sprites/*.png".

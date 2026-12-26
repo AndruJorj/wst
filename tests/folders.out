@@ -1,0 +1,53 @@
+--- make_folder
+false false false
+true true false
+true true
+--- files
+[".hidden", "a.txt", "b.txt", "sub"]
+["deep"]
+[]
+--- is_file / is_folder / path_exists
+true false true
+false false false
+false false false
+--- file_size
+5 0 4
+caught: Could not get the size of "tests/_scratch". Is it a file that exists?
+caught: Could not get the size of "tests/no_such_thing". Is it a file that exists?
+--- file_modified
+number true true true
+true
+caught: Could not get the date of "tests/no_such_thing". Does it exist?
+--- copy_file
+hello 5
+hello
+caught: Could not copy "tests/_scratch/sub". Is it a file that exists?
+caught: Could not copy "tests/no_such_thing". Is it a file that exists?
+caught: Could not copy "tests/_scratch/b.txt" to "tests/_scratch/no_such_folder/x.txt". Is the place it should go writable?
+--- rename_file
+false true
+[".hidden", "a.txt", "b.txt", "moved.txt", "renamed_folder"]
+caught: Could not rename "tests/no_such_thing" to "tests/_scratch/x". Does the first one exist?
+--- delete_folder
+caught: Could not delete the folder "tests/_scratch". A folder must be empty before it can be deleted.
+caught: Could not delete the folder "tests/_scratch/b.txt". Does it exist, and is it a folder?
+caught: Could not delete the folder "tests/no_such_thing". Does it exist, and is it a folder?
+[".hidden", "a.txt", "b.txt", "moved.txt"]
+--- errors
+caught: Could not read the folder "tests/no_such_thing". Does it exist, and is it a folder?
+caught: Could not read the folder "tests/_scratch/b.txt". Does it exist, and is it a folder?
+caught: Could not make the folder "tests/_scratch/b.txt", because a file with that name already exists.
+caught: 'make_folder' needs the name of a folder, but the text is empty.
+caught: Could not make the folder "tests/_scratch/b.txt/inside_a_file". Is the folder it should go in writable?
+--- current_folder / change_folder
+string true
+_scratch
+[".hidden", "a.txt", "b.txt", "moved.txt"]
+true
+hello
+true
+true
+caught: Could not move into the folder "tests/no_such_thing". Does it exist?
+true
+--- finish
+false

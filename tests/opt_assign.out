@@ -1,0 +1,72 @@
+15
+12
+48
+8
+3
+27
+27.5
+abcd
+abcd5
+abcd5true
+abcd5truenothing
+abcd5truenothing[1, "x"]
+abcd5truenothing[1, "x"]{k: 1}
+abcd5truenothing[1, "x"]{k: 1}abcd5truenothing[1, "x"]{k: 1}
+abcd5truenothing[1, "x"]{k: 1}abcd5truenothing[1, "x"]{k: 1}1.5
+7x string
+caught: Cannot add a number and a list. '+' joins text, adds numbers, or joins two lists.
+7
+[1, 2, 3]
+[1, 2, 3, [4, 5], "x"]
+[1, 2, 3, [4, 5], "x"]
+caught: Cannot add a list and a number. '+' joins text, adds numbers, or joins two lists.
+[1, 2, 3, [4, 5], "x"]
+[1]s string
+caught: '-' needs two numbers, but got a string and a number.
+texttext
+caught: You cannot divide by zero.
+caught: You cannot use % with zero (division by zero).
+5
+caught: The variable $undefined has not been given a value yet.
+caught: Cannot add a boolean and a number. '+' joins text, adds numbers, or joins two lists.
+true
+caught: Cannot add a nothing and a number. '+' joins text, adds numbers, or joins two lists.
+nothing
+{a: 6}
+caught: Cannot add a nothing and a number. '+' joins text, adds numbers, or joins two lists.
+{a: 6, missing: nothing}
+[1, 12, 3]
+caught: Cannot add a nothing and a number. '+' joins text, adds numbers, or joins two lists.
+[1, 12, 3, nothing]
+caught: Position 9 is outside the list. The list has 4 item(s), and positions start at 1.
+caught: You can only change items of a list or dictionary, not a string.
+{rows: [[1, 2], [30, 4]]}
+7
+111
+101
+6000 a b abab
+500 1 500 125250
+1 false
+1
+2
+3
+3
+1
+2
+3
+[1, 2, 3, 99]
+{a: 1, b: 2, za: 0, zb: 0}
+11
+12
+13
+a
+b
+c
+[1, 2, 3] ["changed", 2, 3, 99]
+6
+[1, 2, [1, 2]] [1, 5, [1, 5]] [1, 5, "c"]
+[2, 4, 6] 6 42 3
+[2, 4, 6] [1, 2, 3]
+local! global
+1 2 2
+{k: [1, 2]} {k: ["x", 2]}

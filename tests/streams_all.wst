@@ -1,0 +1,6 @@
+# read_input() gets everything, lines() splits it
+$text = read_input();
+show length($text);
+show lines($text);
+show "[" + read_input() + "]";
+show read_line() == nothing;

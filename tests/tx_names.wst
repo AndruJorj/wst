@@ -1,0 +1,8 @@
+# A function the program defines wins over the transaction statement words (as with every newer statement word).
+function abort $x { return "my abort " + $x; }
+function undo $x { return "my undo " + $x; }
+show abort(1), undo(2);
+abort 3;
+undo "last";
+function transaction $x { return "my transaction " + $x; }
+show transaction(1);

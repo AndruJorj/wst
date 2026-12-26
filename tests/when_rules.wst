@@ -1,0 +1,108 @@
+# Which variable is watched: a local variable with the same name is a different variable.
+$level = 1;
+when $level changes { show "level", $old, "->", $new; }
+function local_level { $level = 50; $level += 1; return $level; }
+show local_level();
+function global_level { global $level; $level = 2; }
+global_level();
+function fallback_level { $level += 10; }
+fallback_level();
+function list_level { add 1 to $level; }
+show $level;
+
+# the block runs at the top level, like the handlers of a window: what it assigns is an ordinary global.
+# $old and $new are only set while it runs, and whatever the program had in them comes back afterwards.
+$old = "my old";
+$val = 1;
+when $val changes { $tmp = $new * 2; show "tmp", $tmp, $old; return; show "not reached"; }
+$val = 2;
+show $tmp, $old;
+try { show $new; } catch { show "caught:", $error; }
+$new = "my new";
+$val = 3;
+show $new, $old;
+
+# a block that changes another watched variable: the other block is queued, not nested
+$a = 0; $b = 0; $order = [];
+when $a changes { add "a:" + $new to $order; $b = $new * 2; add "a done" to $order; }
+when $b changes { add "b:" + $new to $order; }
+$a = 5;
+show $order, $b;
+
+# several blocks on one variable run in the order they were made
+$x = 0; $seq = [];
+when $x changes { add "first" to $seq; }
+when $x changes { add "second" to $seq; }
+$x = 1;
+show $seq;
+
+# a block does not wake itself
+$n = 0; $seen = [];
+when $n changes { add $old + "->" + $new to $seen; if $new > 10 { $n = 10; } }
+$n = 50;
+show $n, $seen;
+$n = 5;
+show $n, $seen;
+
+# two changes before a block runs: it runs once, with the first old value and the latest new value
+$p = 0; $q = 0; $r = [];
+when $p changes { $q = 1; $q = 2; $q = 3; }
+when $q changes { add $old + "->" + $new to $r; }
+$p = 1;
+show $r;
+
+# two blocks that keep changing each other's variable end with an error
+$x1 = 0; $y1 = 0;
+when $x1 changes { $y1 += 1; }
+when $y1 changes { $x1 += 1; }
+try { $x1 = 1; } catch { show "caught:", $error; }
+show $x1, $y1;
+stop watching $x1;
+stop watching $y1;
+$x1 = 0;
+show "quiet again", $x1, $y1;
+
+# an error inside a block stops the statement that made the change
+$z = 0;
+when $z changes { if $new == 3 { throw "bad value " + $new; } show "z ok", $new; }
+$z = 1;
+try { $z = 3; } catch { show "caught:", $error; }
+show $z;
+$z = 4;
+function breaks { global $z; $z = 3; return "not reached"; }
+try { breaks(); } catch { show "caught in caller:", $error; }
+
+# a 'when' inside a function, and inside another block
+function setup { when $dyn changes { show "dyn", $old, "->", $new; } }
+setup();
+setup();
+$dyn = 1;
+when $meta changes { when $inner changes { show "inner", $new; } }
+$meta = 1;
+$inner = "set";
+
+# a block that calls functions
+$total = 0;
+function note_total { return "total is " + $total; }
+when $total changes { show note_total(), "after", $new - $old; }
+$total += 4;
+$total += 6;
+
+# tasks write the variable too
+$shared = 0;
+when $shared changes { show "shared", $new; }
+function worker { global $shared; $shared = 1; yield "step"; $shared = 2; }
+$t = new_task("worker");
+resume($t);
+show "between";
+resume($t);
+
+# retry's counter and the catch variable can be watched as well
+$attempt = 0;
+when $attempt changes { show "attempt", $new; }
+retry 3 times { if $attempt < 3 { throw "again"; } }
+$error = "";
+when $error changes { show "error:", $new; }
+try { throw "first"; } catch { }
+try { throw "first"; } catch { }
+try { throw "second"; } catch { }

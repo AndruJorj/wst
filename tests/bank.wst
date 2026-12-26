@@ -1,0 +1,33 @@
+# Functions, dictionaries and error handling together.
+function new_account $owner, $opening {
+    return { owner: $owner; balance: $opening; history: []; };
+}
+
+function deposit $account, $amount {
+    if $amount <= 0 { throw "Deposits must be positive."; }
+    $account.balance += $amount;
+    add "deposit " + $amount to $account.history;
+    return $account;
+}
+
+function withdraw $account, $amount {
+    if $amount > $account.balance { throw "Insufficient funds."; }
+    $account.balance -= $amount;
+    add "withdraw " + $amount to $account.history;
+    return $account;
+}
+
+$acct = new_account("Alex", 100);
+$acct = deposit($acct, 50);
+$acct = withdraw($acct, 30);
+
+try {
+    $acct = withdraw($acct, 1000);
+} catch {
+    show "Could not withdraw:", $error;
+}
+
+show $acct.owner + " has $" + $acct.balance;
+for each $entry in $acct.history {
+    show " -", $entry;
+}

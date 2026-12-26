@@ -1,0 +1,9 @@
+# run_live(): the program talks straight to the screen; output stays in order with ours
+show "line 1";
+$s = run_live("echo line 2");
+show "line 3, status", $s;
+show_inline "no newline yet ";
+run_live(["echo", "from", "a list"]);
+show "status of a failing program:", run_live("exit 5");
+show "status of a missing program:", run_live(["no_such_program_xyz"]);
+show "status after a signal:", run_live("kill -15 $$");

@@ -1,0 +1,46 @@
+# swap
+$a = 1; $b = "two";
+swap $a, $b;
+show $a, $b;
+$l = [10, 20, 30];
+swap $l[1], $l[3];
+show $l;
+$d = { x: 1; y: 2; };
+swap $d.x, $d.y;
+show $d;
+function flip { $p = 5; $q = 6; swap $p, $q; return [$p, $q]; }
+show flip();
+try { swap $a, $nope; } catch { show "caught:", $error; }
+try { swap $l[9], $l[1]; } catch { show "caught:", $error; }
+show $a, $l;
+
+# assert: passing tests print nothing
+assert 1 < 2;
+assert($a == "two");
+assert (1 + 2) == 3;
+assert length($l) == 3, "list must have three items";
+# assert: failing tests quote the test as it was written
+try { assert $a == 1; } catch { show "caught:", $error; }
+try { assert($a == 1,
+       "a must be one"); } catch { show "caught:", $error; }
+try { assert   $l[1]   >
+    100; } catch { show "caught:", $error; }
+try { assert 5; } catch { show "caught:", $error; }
+
+# retry
+$tries = 0;
+retry 3 times {
+    $tries += 1;
+    if $tries < 3 { throw "not yet " + $attempt; }
+    show "worked on attempt", $attempt;
+}
+show $tries;
+try {
+    retry 2 times { show "attempt", $attempt; throw "always fails"; }
+} catch { show "gave up:", $error; }
+try { retry 0 times { show "no"; } } catch { show "caught:", $error; }
+try { retry 1.5 times { show "no"; } } catch { show "caught:", $error; }
+function risky { retry 2 times { throw "boom"; } }
+try { risky(); } catch { show "after function:", $error; }
+for each $i from 1 to 3 { retry 2 times { if $i == 2 { stop; } show "loop", $i; } }
+show "done loop";

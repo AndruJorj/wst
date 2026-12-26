@@ -1,0 +1,2 @@
+show read_line() == nothing;
+show "[" + read_input() + "]";

@@ -1,0 +1,12 @@
+# A function the program defines wins over the newer library names (functions are known before the program runs).
+function first $v { return "my first"; }
+function is_empty $v { return "my is_empty"; }
+function count $v { return "my count"; }
+function get_or $v { return "my get_or"; }
+$dict = {a: 1};
+$list = [3, "x"];
+show first([1, 2]), is_empty([]), count([1]), get_or($dict);
+# the older names are still the library's
+show length($list), contains($list, 3), find($list, "x");
+# the program's own function is also what map() finds by name
+show map([[5, 6], [7]], "first");

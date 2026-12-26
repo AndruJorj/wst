@@ -1,0 +1,21 @@
+# run(command, input): the second value is typed into the program
+show run("sort", "b\na\nc\n").output;
+show run("cat", "no newline at end").output;
+show run("tr a-z A-Z", "shout").output;
+# empty input means nothing is typed
+show "[" + run("cat", "").output + "]";
+# without input the program sees an empty input at once (so cat does not wait for us)
+show "[" + run("cat").output + "]";
+# big input and big output at the same time (must not freeze)
+$big = "x" * 300000;
+$r = run("cat", $big);
+show length($r.output), $r.output == $big;
+# big output on both streams at once
+$r = run("head -c 250000 /dev/zero | tr '\\0' o; head -c 250000 /dev/zero | tr '\\0' e 1>&2");
+show length($r.output), length($r.errors), $r.status;
+# a program that never reads its input must not kill wst (broken pipe)
+$r = run("true", "y" * 2000000);
+show $r.status, $r.ok;
+# the input must be text
+try { run("cat", 5); } catch { show "caught:", $error; }
+try { run("cat", ["a"]); } catch { show "caught:", $error; }

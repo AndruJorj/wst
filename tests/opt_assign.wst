@@ -1,0 +1,131 @@
+# Compound assignment (+= -= *= /= %= ^=) on every kind of value, and what a failure leaves behind.
+$n = 10;
+$n += 5; show $n;
+$n -= 3; show $n;
+$n *= 4; show $n;
+$n /= 6; show $n;
+$n %= 5; show $n;
+$n ^= 3; show $n;
+$n += 0.5; show $n;
+
+$s = "ab";
+$s += "cd"; show $s;
+$s += 5; show $s;
+$s += true; show $s;
+$s += nothing; show $s;
+$s += [1, "x"]; show $s;
+$s += {k: 1}; show $s;
+$s += $s; show $s;
+$s += 1.5; show $s;
+
+$n2 = 7;
+$n2 += "x"; show $n2, type_of($n2);
+$n3 = 7;
+try { $n3 += [1]; } catch { show "caught:", $error; }
+show $n3;
+
+$l = [1, 2];
+$l += [3]; show $l;
+$l += [[4, 5], "x"]; show $l;
+$l += []; show $l;
+try { $l += 5; } catch { show "caught:", $error; }
+show $l;
+$l2 = [1];
+$l2 += "s"; show $l2, type_of($l2);
+
+$b = "text";
+try { $b -= 1; } catch { show "caught:", $error; }
+try { $b *= 2; } catch { show "caught:", $error; }
+show $b;
+$z = 5;
+try { $z /= 0; } catch { show "caught:", $error; }
+try { $z %= 0; } catch { show "caught:", $error; }
+show $z;
+try { $undefined += 1; } catch { show "caught:", $error; }
+$bo = true;
+try { $bo += 1; } catch { show "caught:", $error; }
+show $bo;
+$nn = nothing;
+try { $nn += 1; } catch { show "caught:", $error; }
+show $nn;
+
+$d = {a: 1};
+$d.a += 5; show $d;
+try { $d.missing += 1; } catch { show "caught:", $error; }
+show $d;
+$l3 = [1, 2, 3];
+$l3[2] += 10; show $l3;
+try { $l3[4] += 1; } catch { show "caught:", $error; }
+show $l3;
+try { $l3[9] += 1; } catch { show "caught:", $error; }
+$t = "abc";
+try { $t[1] += "x"; } catch { show "caught:", $error; }
+$g = {rows: [[1, 2], [3, 4]];};
+$g.rows[2][1] *= 10;
+show $g;
+
+$i = 5;
+increase $i; increase $i by 4; decrease $i by 2; decrease $i;
+show $i;
+try { increase $s; } catch { show "caught:", $error; }
+
+# the right side runs before the target is read
+$m = 1;
+function bump_m { $m += 10; return 100; }
+$m += bump_m();
+show $m;
+$m = 1;
+$m = $m + bump_m();
+show $m;
+
+# building up big values
+$big = "";
+for each $k in range(1, 3000) { $big += "ab"; }
+show length($big), first($big), last($big), slice($big, 5, 8);
+$bl = [];
+for each $k in range(1, 500) { $bl += [$k]; }
+show length($bl), $bl[1], $bl[500], sum($bl);
+$f = 0;
+for each $k in range(1, 10) { $f += 0.1; }
+show $f, $f == 1;
+
+# loops work on a snapshot
+$x = [1, 2, 3];
+for each $x in $x { show $x; }
+show $x;
+$items = [1, 2, 3];
+for each $it in $items { if $it == 1 { add 99 to $items; } show $it; }
+show $items;
+$dd = {a: 1; b: 2;};
+for each $k in $dd { $dd["z" + $k] = 0; }
+show $dd;
+for each $i from 1 to 3 { $i += 10; show $i; }
+for each $c in "abc" { show $c; }
+
+# arguments are copies
+function modify $l { add 99 to $l; $l[1] = "changed"; return $l; }
+$orig = [1, 2, 3];
+$res = modify($orig);
+show $orig, $res;
+function depth $l, $n { if $n == 0 { return length($l); } add $n to $l; return depth($l, $n - 1); }
+show depth([0], 5);
+function defaults $a, $b = $a + 1, $c = [$a, $b] { return [$a, $b, $c]; }
+show defaults(1), defaults(1, 5), defaults(1, 5, "c");
+function twice $x { $x *= 2; return $x; }
+function plus $a, $b { return $a + $b; }
+show map([1, 2, 3], "twice"), reduce([1, 2, 3], "plus"), call("twice", 21), call("plus", 1, 2);
+function gen $items { for each $i in $items { yield $i * 2; } add "x" to $items; return length($items); }
+$src = [1, 2, 3];
+$t = new_task("gen", $src);
+show collect($t), $src;
+$x = "global";
+function shadow $x { $x += "!"; return $x; }
+show shadow("local"), $x;
+$counter = 0;
+function incr { global $counter; $counter += 1; return $counter; }
+show incr(), incr(), $counter;
+function keep $v { return $v; }
+$orig2 = {k: [1, 2]};
+$copy2 = keep($orig2);
+$copy2.k[1] = "x";
+show $orig2, $copy2;

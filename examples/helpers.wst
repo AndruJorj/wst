@@ -1,0 +1,2 @@
+function shout $t { return uppercase($t) + "!"; }
+$loaded = true;

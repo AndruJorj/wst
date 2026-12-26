@@ -1,0 +1,42 @@
+4 11 4 0 0 0
+caught: 'length' works on text, lists and dictionaries, not a number.
+caught: 'length' works on text, lists and dictionaries, not a nothing.
+caught: 'length' needs 1 argument(s), but got 0.
+caught: 'length' needs 1 argument(s), but got 2.
+false false false true true true true
+caught: 'is_empty' works on text, lists, dictionaries and nothing, not a number.
+caught: 'is_empty' works on text, lists, dictionaries and nothing, not a boolean.
+true true true true false
+true true false false
+true true false false
+caught: 'contains' works on text, lists and dictionaries, not a number.
+caught: 'contains' works on text, lists and dictionaries, not a nothing.
+3 h {a: 1} d 5 6
+caught: 'first' needs a list or text that is not empty.
+caught: 'last' needs a list or text that is not empty.
+caught: 'first' needs a list or text that is not empty.
+caught: 'last' needs a list or text that is not empty.
+1 2 3 3 2
+caught: 'count' needs a non-empty piece of text to look for.
+caught: 'count' works on text and lists, not a number.
+caught: 'count' works on text and lists, not a dictionary.
+2 0 7 0 3
+caught: 'find' works on text and lists, not a number.
+caught: 'find' works on text and lists, not a dictionary.
+1 dflt nothing x dflt dflt dflt
+caught: 'get_or' works on dictionaries and lists, not a string.
+caught: 'get_or' needs a number, but got a string.
+caught: 'get_or' needs a whole number, but got 1.5.
+3 3 5 true 1 6 2
+5 true a true
+3 5 true 2 1 false
+1 a f
+caught: Position 20 is outside the text, which has 6 character(s).
+caught: The variable $nope has not been given a value yet.
+false [1, 2, 3, 4]
+7 [1, 2, 3, 4]
+fallback [1, 2, 3, 5]
+1 replaced
+11 15
+9 15
+false 15

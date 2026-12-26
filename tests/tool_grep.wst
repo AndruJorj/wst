@@ -1,0 +1,19 @@
+# A small grep: wst tool_grep.wst pattern < input   (exit status 1 when nothing matches)
+if is_empty(arguments()) {
+    show_error "Usage: tool_grep.wst pattern";
+    quit(2);
+}
+$pattern = lowercase(first(arguments()));
+$found = 0;
+$number = 0;
+while true {
+    $line = read_line();
+    if $line == nothing { stop; }
+    increase $number;
+    if contains(lowercase($line), $pattern) {
+        increase $found;
+        show pad_left($number, 3) + ": " + $line;
+    }
+}
+show_error $found, "line(s) matched";
+unless $found > 0 { set_exit_status(1); }

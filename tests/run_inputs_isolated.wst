@@ -1,0 +1,10 @@
+# a program started with run() does not steal the typed input of this program
+$r = run("cat");
+show "[" + $r.output + "]";
+show read_line();
+show read_line();
+$r = run("cat", "given");
+show $r.output;
+show read_line();
+run_live("true");
+show read_line();

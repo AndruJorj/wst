@@ -6,8 +6,9 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 add_executable(wst
-  src/value.cpp src/lexer.cpp src/parser.cpp src/interpreter.cpp
-  src/builtins.cpp src/terminal.cpp src/system.cpp src/gui.cpp src/main.cpp)
+  src/value.cpp src/lexer.cpp src/parser.cpp src/resolve.cpp src/transaction.cpp src/interpreter.cpp
+  src/builtins.cpp src/terminal.cpp src/system.cpp src/gui.cpp
+  src/codec.cpp src/format.cpp src/main.cpp)
 target_include_directories(wst PRIVATE src)
 find_package(Threads REQUIRED)            # v0.0.4: tasks (coroutines) use threads
 target_link_libraries(wst PRIVATE Threads::Threads)

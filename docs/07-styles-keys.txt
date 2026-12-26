@@ -1,0 +1,366 @@
+@@ style-multiple | Style with several words | styles | 0.0.5
+SUM: A style is text made of words separated by spaces. Each word adds one effect.
+SYN: "bold red on blue"
+DES: Style text is accepted by [[fn-paint]], [[fn-put]], [[fn-fill_box]], [[fn-box]] and [[fn-clear_screen]]. If two color words are given, the last one is used.
+EX: Three words
+show paint("x", "bold red on blue");
+EX: Two foreground colors
+show paint("x", "red green");
+ERR: A word that is not a style word
+show paint("x", "loud");
+SEE: style-on style-case style-plain fn-paint
+
+@@ style-case | Style words ignore case | styles | 0.0.5
+SUM: Style words may be written in upper or lower case.
+EX: Capital letters
+show paint("x", "BOLD Red");
+SEE: style-multiple
+
+@@ style-plain | plain | styles | 0.0.5
+SUM: A style word that adds no effect. `normal` and `none` have the same meaning.
+EX: A style with no effect
+show paint("x", "plain");
+SEE: style-multiple
+
+@@ style-on | on | styles | 0.0.5
+SUM: Makes the color word after it the background color.
+SYN: on color
+EX: A blue background
+show paint("x", "on blue");
+ERR: Nothing after on
+show paint("x", "red on");
+SEE: style-multiple style-blue
+
+@@ style-bold | bold | styles | 0.0.5
+SUM: Style word for bold or bright text.
+EX: Bold
+show paint("x", "bold");
+SEE: style-dim
+
+@@ style-dim | dim | styles | 0.0.5
+SUM: Style word for faint text.
+EX: Dim
+show paint("x", "dim");
+SEE: style-bold
+
+@@ style-italic | italic | styles | 0.0.5
+SUM: Style word for slanted text.
+EX: Italic
+show paint("x", "italic");
+SEE: style-bold
+
+@@ style-underline | underline | styles | 0.0.5
+SUM: Style word for underlined text.
+EX: Underlined
+show paint("x", "underline");
+SEE: style-strike
+
+@@ style-blink | blink | styles | 0.0.5
+SUM: Style word for blinking text.
+EX: Blinking
+show paint("x", "blink");
+SEE: style-bold
+
+@@ style-reverse | reverse | styles | 0.0.5
+SUM: Style word that swaps the text color and the background color.
+EX: Reversed
+show paint("x", "reverse");
+SEE: style-on
+
+@@ style-strike | strike | styles | 0.0.5
+SUM: Style word for text with a line through it.
+EX: Struck through
+show paint("x", "strike");
+SEE: style-underline
+
+@@ style-black | black | styles | 0.0.5
+SUM: Style word for the color black.
+EX: Black text
+show paint("x", "black");
+EX: Black background
+show paint("x", "on black");
+SEE: style-bright style-on
+
+@@ style-red | red | styles | 0.0.5
+SUM: Style word for the color red.
+EX: Red text
+show paint("x", "red");
+EX: Red background
+show paint("x", "on red");
+SEE: style-bright style-on
+
+@@ style-green | green | styles | 0.0.5
+SUM: Style word for the color green.
+EX: Green text
+show paint("x", "green");
+EX: Green background
+show paint("x", "on green");
+SEE: style-bright style-on
+
+@@ style-yellow | yellow | styles | 0.0.5
+SUM: Style word for the color yellow.
+EX: Yellow text
+show paint("x", "yellow");
+EX: Yellow background
+show paint("x", "on yellow");
+SEE: style-bright style-on
+
+@@ style-blue | blue | styles | 0.0.5
+SUM: Style word for the color blue.
+EX: Blue text
+show paint("x", "blue");
+EX: Blue background
+show paint("x", "on blue");
+SEE: style-bright style-on
+
+@@ style-magenta | magenta | styles | 0.0.5
+SUM: Style word for the color magenta.
+EX: Magenta text
+show paint("x", "magenta");
+EX: Magenta background
+show paint("x", "on magenta");
+SEE: style-bright style-on
+
+@@ style-cyan | cyan | styles | 0.0.5
+SUM: Style word for the color cyan.
+EX: Cyan text
+show paint("x", "cyan");
+EX: Cyan background
+show paint("x", "on cyan");
+SEE: style-bright style-on
+
+@@ style-white | white | styles | 0.0.5
+SUM: Style word for the color white.
+EX: White text
+show paint("x", "white");
+EX: White background
+show paint("x", "on white");
+SEE: style-bright style-on
+
+@@ style-bright | bright_ colors | styles | 0.0.5
+SUM: Each of the eight basic colors has a brighter version written with the prefix `bright_`.
+SYN: bright_black bright_red bright_green bright_yellow bright_blue bright_magenta bright_cyan bright_white
+EX: Bright red text
+show paint("x", "bright_red");
+EX: Bright red background
+show paint("x", "on bright_red");
+SEE: style-gray style-red
+
+@@ style-gray | gray | styles | 0.0.5
+SUM: Style word for gray. `grey` has the same meaning, and both are the same as `bright_black`.
+EX: Gray text
+show paint("x", "gray");
+SEE: style-bright
+
+@@ style-orange | orange | styles | 0.0.5
+SUM: Style word for orange, from the 256-color palette.
+EX: Orange text
+show paint("x", "orange");
+SEE: style-number
+
+@@ style-pink | pink | styles | 0.0.5
+SUM: Style word for pink, from the 256-color palette.
+EX: Pink text
+show paint("x", "pink");
+SEE: style-number
+
+@@ style-brown | brown | styles | 0.0.5
+SUM: Style word for brown, from the 256-color palette.
+EX: Brown text
+show paint("x", "brown");
+SEE: style-number
+
+@@ style-purple | purple | styles | 0.0.5
+SUM: Style word for purple, from the 256-color palette.
+EX: Purple text
+show paint("x", "purple");
+SEE: style-number
+
+@@ style-number | Color number 0-255 | styles | 0.0.5
+SUM: A number from 0 to 255 selects a color from the 256-color palette.
+SYN: 208
+EX: Foreground color 208
+show paint("x", "208");
+EX: Background color 208
+show paint("x", "on 208");
+SEE: style-hex style-orange
+
+@@ style-hex | Color #rrggbb | styles | 0.0.5
+SUM: A `#` followed by six hexadecimal digits selects a color by its red, green and blue parts.
+SYN: #ff8800
+DES: The hexadecimal digits may be written in upper or lower case.
+EX: Orange-red text
+show paint("x", "#ff8800");
+EX: Background
+show paint("x", "on #00ff7f");
+SEE: style-number
+
+@@ style-default | default | styles | 0.0.5
+SUM: Style word for the terminal's own color.
+EX: Default text color
+show paint("x", "default");
+EX: Default background color
+show paint("x", "on default");
+SEE: style-multiple
+
+@@ key-character | Key: a character | keys | 0.0.5
+SUM: A key that produces a character gives that character, in upper or lower case.
+EX: A lower-case letter
+RAWIN: a
+show get_key();
+EX: An upper-case letter
+RAWIN: A
+show get_key();
+EX: A digit
+RAWIN: 7
+show get_key();
+EX: A character outside basic ASCII
+RAWIN: é
+show get_key();
+SEE: fn-get_key key-space
+
+@@ key-space | Key: space | keys | 0.0.5
+SUM: The space bar gives `space`.
+EX: Pressing the space bar
+RAWIN: \s
+show get_key();
+SEE: key-character
+
+@@ key-enter | Key: enter | keys | 0.0.5
+SUM: The Enter key gives `enter`.
+EX: Pressing Enter
+RAWIN: \r
+show get_key();
+SEE: key-tab
+
+@@ key-tab | Key: tab | keys | 0.0.5
+SUM: The Tab key gives `tab`.
+EX: Pressing Tab
+RAWIN: \t
+show get_key();
+SEE: key-enter
+
+@@ key-backspace | Key: backspace | keys | 0.0.5
+SUM: The Backspace key gives `backspace`.
+EX: Pressing Backspace
+RAWIN: \x7f
+show get_key();
+SEE: key-delete
+
+@@ key-escape | Key: escape | keys | 0.0.5
+SUM: The Escape key gives `escape`, when no other key bytes follow it immediately.
+EX: Pressing Escape
+RAWIN: \e
+show get_key();
+SEE: key-alt key-unknown
+
+@@ key-up | Key: up | keys | 0.0.5
+SUM: The up arrow gives `up`.
+EX: Pressing the up arrow
+RAWIN: \e[A
+show get_key();
+SEE: key-down
+
+@@ key-down | Key: down | keys | 0.0.5
+SUM: The down arrow gives `down`.
+EX: Pressing the down arrow
+RAWIN: \e[B
+show get_key();
+SEE: key-up
+
+@@ key-right | Key: right | keys | 0.0.5
+SUM: The right arrow gives `right`.
+EX: Pressing the right arrow
+RAWIN: \e[C
+show get_key();
+SEE: key-left
+
+@@ key-left | Key: left | keys | 0.0.5
+SUM: The left arrow gives `left`.
+EX: Pressing the left arrow
+RAWIN: \e[D
+show get_key();
+SEE: key-right
+
+@@ key-home | Key: home | keys | 0.0.5
+SUM: The Home key gives `home`.
+EX: Pressing Home
+RAWIN: \e[H
+show get_key();
+SEE: key-end
+
+@@ key-end | Key: end | keys | 0.0.5
+SUM: The End key gives `end`.
+EX: Pressing End
+RAWIN: \e[F
+show get_key();
+SEE: key-home
+
+@@ key-page_up | Key: page_up | keys | 0.0.5
+SUM: The Page Up key gives `page_up`.
+EX: Pressing Page Up
+RAWIN: \e[5~
+show get_key();
+SEE: key-page_down
+
+@@ key-page_down | Key: page_down | keys | 0.0.5
+SUM: The Page Down key gives `page_down`.
+EX: Pressing Page Down
+RAWIN: \e[6~
+show get_key();
+SEE: key-page_up
+
+@@ key-delete | Key: delete | keys | 0.0.5
+SUM: The Delete key gives `delete`.
+EX: Pressing Delete
+RAWIN: \e[3~
+show get_key();
+SEE: key-backspace key-insert
+
+@@ key-insert | Key: insert | keys | 0.0.5
+SUM: The Insert key gives `insert`.
+EX: Pressing Insert
+RAWIN: \e[2~
+show get_key();
+SEE: key-delete
+
+@@ key-function | Keys: f1 to f12 | keys | 0.0.5
+SUM: The function keys give `f1` to `f12`.
+EX: Pressing F1
+RAWIN: \eOP
+show get_key();
+EX: Pressing F5
+RAWIN: \e[15~
+show get_key();
+SEE: fn-get_key
+
+@@ key-ctrl | Keys: ctrl+letter | keys | 0.0.5
+SUM: Holding Ctrl with a letter gives `ctrl+` and the letter.
+EX: Pressing Ctrl+A
+RAWIN: \x01
+show get_key();
+NOTE: In a terminal, Ctrl+C is not delivered as a key. It stops the program.
+SEE: fn-get_key
+
+@@ key-alt | Keys: alt+character | keys | 0.0.5
+SUM: Holding Alt with a character gives `alt+` and the character.
+EX: Pressing Alt+X
+RAWIN: \ex
+show get_key();
+SEE: key-escape
+
+@@ key-unknown | Key: unknown | keys | 0.0.5
+SUM: A key sequence that wst does not recognize gives `unknown`.
+EX: An unrecognized sequence
+RAWIN: \e[99~
+show get_key();
+SEE: fn-get_key
+
+@@ key-timeout | No key: empty text | keys | 0.0.5
+SUM: When `get_key` is given a time limit and no key arrives, the result is empty text.
+SYN: get_key(seconds)
+EX: Testing for no key
+NORUN:
+$k = get_key(0.1);
+if $k == "" { show "nothing pressed"; }
+SEE: fn-get_key

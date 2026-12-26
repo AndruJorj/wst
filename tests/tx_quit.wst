@@ -1,0 +1,18 @@
+# The program ending in the middle of a transaction (quit(), or an error nobody catches) puts everything back first.
+# (Another wst runs the program, because only then can we look at what is left behind.)
+write "original" to file "tx_quit_tmp.txt";
+
+$quit_code = "transaction { write \"changed\" to file \"tx_quit_tmp.txt\"; append \"!\" to file \"tx_quit_tmp.txt\"; quit(3); }";
+$r = run(["./wst", "-e", $quit_code]);
+show "quit:", $r.status, read file "tx_quit_tmp.txt";
+
+$error_code = "$x = 1; transaction { write \"changed\" to file \"tx_quit_tmp.txt\"; $x = 2; throw \"nobody catches this\"; }";
+$r = run(["./wst", "-e", $error_code]);
+show "error:", $r.status, read file "tx_quit_tmp.txt";
+show trim($r.errors);
+
+$ok_code = "transaction { write \"changed\" to file \"tx_quit_tmp.txt\"; }";
+$r = run(["./wst", "-e", $ok_code]);
+show "finished:", $r.status, read file "tx_quit_tmp.txt";
+
+delete_file("tx_quit_tmp.txt");

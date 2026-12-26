@@ -1,0 +1,8 @@
+line 1
+line 2
+line 3, status 0
+no newline yet from a list
+status of a failing program: 5
+Could not run "no_such_program_xyz": No such file or directory
+status of a missing program: 127
+status after a signal: 143

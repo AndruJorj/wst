@@ -1,14 +1,34 @@
 #include "parser.hpp"
 
+#include <fstream>
+#include <iterator>
 #include <memory>
 
 namespace wst {
 
+// Collects the names of the functions a program defines. Helper files loaded with  use "file.wst";  are read
+// too (best effort, a few levels deep), so a statement word such as swap or assert never takes over a call to
+// a function that a helper file really defines.
+static void collectFunctionNames(const std::vector<Token>& tk, std::unordered_set<std::string>& names,
+                                 std::unordered_set<std::string>& seenFiles, int depth) {
+    for (size_t i = 0; i + 1 < tk.size(); ++i) {
+        if (tk[i].type != T::Ident) continue;
+        if (tk[i].text == "function" && tk[i + 1].type == T::Ident) names.insert(tk[i + 1].text);
+        if (tk[i].text == "use" && tk[i + 1].type == T::String && depth < 8 && seenFiles.insert(tk[i + 1].text).second) {
+            std::ifstream in(tk[i + 1].text, std::ios::binary);
+            if (!in) continue;
+            std::string code((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            if (code.size() >= 3 && code.compare(0, 3, "\xEF\xBB\xBF") == 0) code.erase(0, 3);
+            try { collectFunctionNames(tokenize(code), names, seenFiles, depth + 1); }
+            catch (const WasteError&) {}   // a broken helper file is reported when it is really loaded
+        }
+    }
+}
+
 Parser::Parser(std::vector<Token> tokens, const std::string& source)
     : toks(std::move(tokens)), src(source) {
-    for (size_t i = 0; i + 1 < toks.size(); ++i)
-        if (toks[i].type == T::Ident && toks[i].text == "function" && toks[i + 1].type == T::Ident)
-            userFns.insert(toks[i + 1].text);
+    std::unordered_set<std::string> seenFiles;
+    collectFunctionNames(toks, userFns, seenFiles, 0);
 }
 
 // ------------------------------------------------------------ helpers
@@ -159,6 +179,7 @@ StmtP Parser::parseStatement() {
             s->body = parseBlock("for each");
             return s;
         }
+        if (w == "stop" && isWord("watching", 1)) return parseStopWatching();
         if (w == "stop" || w == "skip") {
             advance();
             auto s = std::make_shared<Stmt>(w == "stop" ? SK::Stop : SK::Skip, line);
@@ -208,6 +229,14 @@ StmtP Parser::parseStatement() {
             if (w == "decrease") return parseStep(false);
             if (w == "insert")   return parseInsert();
             if (w == "use")      return parseUse();
+            // v0.0.6 (second batch)
+            if (w == "swap")     return parseSwap();
+            if (w == "assert")   return parseAssert();
+            if (w == "retry")    return parseRetry();
+            if (w == "when")     return parseWhen();   // v0.0.6 (observable values)
+            if (w == "transaction") return parseTransaction();   // v0.0.6 (transactions)
+            if (w == "abort")    return parseAbort();
+            if (w == "undo")     return parseUndo();
         }
 
         return parseCommandCall();
@@ -549,6 +578,155 @@ StmtP Parser::parseUse() {
     auto s = std::make_shared<Stmt>(SK::Use, line);
     s->value = parseExpression();
     expectSemi("use statement");
+    return s;
+}
+
+// ------------------------------------------------------------ v0.0.6 (second batch)
+
+// swap $a, $b;        swap $list[1], $list[2];       (both places must already hold a value)
+StmtP Parser::parseSwap() {
+    int line = peek().line;
+    advance();  // swap
+    auto s = std::make_shared<Stmt>(SK::Swap, line);
+    s->target = parseTarget();
+    expect(T::Comma, "Expected ',' between the two things to swap, like: swap $a, $b;");
+    s->value = parseTarget();
+    expectSemi("swap statement");
+    return s;
+}
+
+// assert $health >= 0;      assert $health >= 0, "Health went below zero";
+// assert($health >= 0);     assert($health >= 0, "Health went below zero");
+// When the test is false the program stops with an error (which try / catch can catch) that quotes the test.
+StmtP Parser::parseAssert() {
+    int line = peek().line;
+    advance();  // assert
+    auto s = std::make_shared<Stmt>(SK::Assert, line);
+
+    // "call style" means the whole statement is  assert( ... );  -- the ')' that closes the first '(' must be
+    // the last thing before the ';'. Otherwise  assert ($a + 1) > 2;  is read as an ordinary test.
+    bool callStyle = false;
+    if (is(T::LParen)) {
+        int d = 0;
+        size_t k = 0;
+        for (;; ++k) {
+            const Token& t = peek(k);
+            if (t.type == T::End) break;
+            if (t.type == T::LParen) ++d;
+            else if (t.type == T::RParen && --d == 0) break;
+        }
+        callStyle = peek(k).type == T::RParen && peek(k + 1).type == T::Semicolon;
+    }
+    if (callStyle) advance();   // (
+
+    size_t from = peek().pos;
+    s->cond = parseExpression();
+    size_t to = toks[pos - 1].end;
+    // remember the test as it was written (line breaks and runs of spaces become one space)
+    std::string written;
+    bool space = false;
+    for (char c : src.substr(from, to > from ? to - from : 0)) {
+        if (c == ' ' || c == '\t' || c == '\n' || c == '\r') { space = true; continue; }
+        if (space && !written.empty()) written += ' ';
+        space = false;
+        written += c;
+    }
+    s->name = written;
+
+    if (is(T::Comma)) { advance(); s->value = parseExpression(); }
+    if (callStyle) expect(T::RParen, "Expected ')' to close assert(");
+    expectSemi("assert statement");
+    return s;
+}
+
+// retry 3 times { ... }     (runs the block again when it fails; after the last attempt the error is raised as usual)
+StmtP Parser::parseRetry() {
+    int line = peek().line;
+    advance();  // retry
+    auto s = std::make_shared<Stmt>(SK::Retry, line);
+    s->cond = parseExpression();
+    expectWord("times", "Expected the word 'times' after the number of attempts, like: retry 3 times { ... }");
+    s->body = parseBlock("retry");
+    return s;
+}
+
+// ------------------------------------------------------------ v0.0.6 observable values
+
+// $health     $player.health     $settings.window.width      (a variable, or a path of keys inside it)
+ExprP Parser::parseWatchPath() {
+    int line = peek().line;
+    if (!is(T::Variable)) failHere("Expected a variable, like: when $health changes { ... }");
+    auto v = std::make_shared<Expr>(EK::Var, line);
+    v->name = advance().text;
+    ExprP cur = v;
+    while (is(T::Dot) && is(T::Ident, 1)) {
+        advance();
+        auto m = std::make_shared<Expr>(EK::Member, line);
+        m->a = cur;
+        m->name = advance().text;
+        cur = m;
+    }
+    if (is(T::LBracket))
+        failHere("A variable can be watched with its keys, like $player.health, but not by list position like [1]. Watch the whole list instead.");
+    return cur;
+}
+
+// when $health changes {
+//     show "health went from", $old, "to", $new;
+// }
+// The block runs after any statement that changes the value. Like the handlers of a window, it runs at the top
+// level of the program (so $x = 1; changes the global $x), and $old and $new hold the value before and after.
+StmtP Parser::parseWhen() {
+    int line = peek().line;
+    advance();  // when
+    auto s = std::make_shared<Stmt>(SK::When, line);
+    s->target = parseWatchPath();
+    expectWord("changes", "Expected the word 'changes' after the variable, like: when $health changes { ... }");
+    s->body = parseBlock("when");
+    return s;
+}
+
+// stop watching $health;
+StmtP Parser::parseStopWatching() {
+    int line = peek().line;
+    advance();  // stop
+    advance();  // watching
+    auto s = std::make_shared<Stmt>(SK::StopWatching, line);
+    s->target = parseWatchPath();
+    expectSemi("stop watching statement");
+    return s;
+}
+
+// ------------------------------------------------------------ v0.0.6 transactions
+
+// transaction { ... }
+// Everything the block changes (variables, files, folders) is kept if it finishes, and put back if it fails.
+StmtP Parser::parseTransaction() {
+    int line = peek().line;
+    advance();  // transaction
+    auto s = std::make_shared<Stmt>(SK::Transaction, line);
+    s->body = parseBlock("transaction");
+    return s;
+}
+
+// abort transaction;      (puts back everything the innermost transaction changed, and carries on after it)
+StmtP Parser::parseAbort() {
+    int line = peek().line;
+    advance();  // abort
+    expectWord("transaction", "Expected the word 'transaction' after 'abort', like: abort transaction;");
+    auto s = std::make_shared<Stmt>(SK::AbortTx, line);
+    expectSemi("abort statement");
+    return s;
+}
+
+// undo last transaction;
+StmtP Parser::parseUndo() {
+    int line = peek().line;
+    advance();  // undo
+    expectWord("last", "Expected 'last transaction' after 'undo', like: undo last transaction;");
+    expectWord("transaction", "Expected the word 'transaction' after 'undo last', like: undo last transaction;");
+    auto s = std::make_shared<Stmt>(SK::Undo, line);
+    expectSemi("undo statement");
     return s;
 }
 

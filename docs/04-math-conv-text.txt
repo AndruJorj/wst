@@ -1,0 +1,603 @@
+@@ fn-round | round | math | 0.0.1
+SUM: Rounds a number to a whole number, or to a number of decimal places.
+SYN: round(number)
+SYN: round(number, places)
+PAR: number | number | The value to round.
+PAR: places | number | Optional. How many decimal places to keep. Negative values round to tens, hundreds and so on. Default: 0.
+RET: number
+DES: A value exactly halfway between two results is rounded away from zero.
+EX: To a whole number
+show round(2.6);
+EX: A half rounds away from zero
+show round(2.5);
+EX: A negative half
+show round(-2.5);
+EX: To two decimal places
+show round(2.567, 2);
+EX: To hundreds
+show round(1234.5678, -2);
+ERR: Text instead of a number
+show round("a");
+SEE: fn-floor fn-ceil fn-fixed
+
+@@ fn-floor | floor | math | 0.0.1
+SUM: Rounds a number down to the nearest whole number.
+SYN: floor(number)
+PAR: number | number | The value to round.
+RET: number
+EX: A positive number
+show floor(2.9);
+EX: A negative number
+show floor(-2.1);
+SEE: fn-ceil fn-round
+
+@@ fn-ceil | ceil | math | 0.0.1
+SUM: Rounds a number up to the nearest whole number.
+SYN: ceil(number)
+PAR: number | number | The value to round.
+RET: number
+EX: A positive number
+show ceil(2.1);
+EX: A negative number
+show ceil(-2.9);
+SEE: fn-floor fn-round
+
+@@ fn-abs | abs | math | 0.0.1
+SUM: Gives a number without its sign.
+SYN: abs(number)
+PAR: number | number | The value.
+RET: number
+EX: A negative number
+show abs(-4);
+SEE: fn-sign
+
+@@ fn-sqrt | sqrt | math | 0.0.1
+SUM: Gives the square root of a number.
+SYN: sqrt(number)
+PAR: number | number | A value of 0 or more.
+RET: number
+EX: A square root
+show sqrt(144);
+ERR: A negative number
+show sqrt(-1);
+SEE: op-power
+
+@@ fn-sin | sin | math | 0.0.1
+SUM: Gives the sine of an angle in radians.
+SYN: sin(angle)
+PAR: angle | number | The angle in radians.
+RET: number
+EX: Sine of zero
+show sin(0);
+SEE: fn-cos fn-tan fn-asin fn-pi
+
+@@ fn-cos | cos | math | 0.0.1
+SUM: Gives the cosine of an angle in radians.
+SYN: cos(angle)
+PAR: angle | number | The angle in radians.
+RET: number
+EX: Cosine of zero
+show cos(0);
+SEE: fn-sin fn-tan fn-acos fn-pi
+
+@@ fn-tan | tan | math | 0.0.1
+SUM: Gives the tangent of an angle in radians.
+SYN: tan(angle)
+PAR: angle | number | The angle in radians.
+RET: number
+EX: Tangent of zero
+show tan(0);
+SEE: fn-sin fn-cos fn-atan
+
+@@ fn-asin | asin | math | 0.0.2
+SUM: Gives the angle in radians whose sine is the given number.
+SYN: asin(number)
+PAR: number | number | A value from -1 to 1.
+RET: number
+EX: Arc sine of 1
+show asin(1);
+ERR: A value out of range
+show asin(2);
+SEE: fn-sin fn-acos
+
+@@ fn-acos | acos | math | 0.0.2
+SUM: Gives the angle in radians whose cosine is the given number.
+SYN: acos(number)
+PAR: number | number | A value from -1 to 1.
+RET: number
+EX: Arc cosine of 1
+show acos(1);
+ERR: A value out of range
+show acos(2);
+SEE: fn-cos fn-asin
+
+@@ fn-atan | atan | math | 0.0.2
+SUM: Gives the angle in radians whose tangent is the given number.
+SYN: atan(number)
+PAR: number | number | Any value.
+RET: number
+EX: Arc tangent of 1
+show atan(1);
+SEE: fn-tan fn-atan2
+
+@@ fn-atan2 | atan2 | math | 0.0.2
+SUM: Gives the angle in radians of the point (x, y) seen from the origin.
+SYN: atan2(y, x)
+PAR: y | number | The vertical distance.
+PAR: x | number | The horizontal distance.
+RET: number
+EX: A point on the diagonal
+show atan2(1, 1);
+SEE: fn-atan
+
+@@ fn-exp | exp | math | 0.0.1
+SUM: Gives e raised to a power.
+SYN: exp(number)
+PAR: number | number | The exponent.
+RET: number
+EX: e to the power 1
+show exp(1);
+SEE: fn-log
+
+@@ fn-log | log | math | 0.0.1
+SUM: Gives the natural logarithm of a number.
+SYN: log(number)
+PAR: number | number | A value greater than 0.
+RET: number
+EX: A natural logarithm
+show log(10);
+ERR: Zero
+show log(0);
+SEE: fn-log10 fn-exp
+
+@@ fn-log10 | log10 | math | 0.0.1
+SUM: Gives the base-10 logarithm of a number.
+SYN: log10(number)
+PAR: number | number | A value greater than 0.
+RET: number
+EX: A base-10 logarithm
+show log10(1000);
+ERR: A negative number
+show log10(-1);
+SEE: fn-log
+
+@@ fn-pi | pi | math | 0.0.1
+SUM: Gives the number pi.
+SYN: pi()
+RET: number
+EX: The value of pi
+show pi();
+SEE: fn-sin fn-cos
+
+@@ fn-max | max | math | 0.0.1
+SUM: Gives the largest of several numbers, or of the numbers in a list.
+SYN: max(number, number, ...)
+SYN: max(list)
+PAR: number | number | Two or more values.
+PAR: list | list | A list of numbers. It must not be empty.
+RET: number
+EX: Several numbers
+show max(3, 9, 5);
+EX: A list
+show max([4, 2, 8]);
+ERR: An empty list
+show max([]);
+SEE: fn-min fn-clamp
+
+@@ fn-min | min | math | 0.0.1
+SUM: Gives the smallest of several numbers, or of the numbers in a list.
+SYN: min(number, number, ...)
+SYN: min(list)
+PAR: number | number | Two or more values.
+PAR: list | list | A list of numbers. It must not be empty.
+RET: number
+EX: Several numbers
+show min(3, 9, 5);
+EX: A list
+show min([4, 2, 8]);
+SEE: fn-max fn-clamp
+
+@@ fn-sum | sum | math | 0.0.1
+SUM: Adds the numbers in a list.
+SYN: sum(list)
+PAR: list | list | A list of numbers.
+RET: number
+EX: Adding a list
+show sum([1, 2, 3, 4]);
+EX: An empty list
+show sum([]);
+ERR: A list with text in it
+show sum([1, "a"]);
+SEE: fn-average fn-product
+
+@@ fn-average | average | math | 0.0.1
+SUM: Gives the average of the numbers in a list.
+SYN: average(list)
+PAR: list | list | A list of numbers. It must not be empty.
+RET: number
+EX: An average
+show average([2, 4, 9]);
+ERR: An empty list
+show average([]);
+SEE: fn-sum
+
+@@ fn-product | product | math | 0.0.2
+SUM: Multiplies the numbers in a list.
+SYN: product(list)
+PAR: list | list | A list of numbers.
+RET: number
+EX: Multiplying a list
+show product([2, 3, 4]);
+EX: An empty list
+show product([]);
+SEE: fn-sum
+
+@@ fn-random | random | math | 0.0.1
+SUM: Gives a random number.
+SYN: random()
+SYN: random(min, max)
+PAR: min | number | The smallest result. A whole number.
+PAR: max | number | The largest result. A whole number.
+RET: number
+DES: Without arguments, the result is a decimal number from 0 up to but not including 1. With two arguments, the result is a whole number from min to max, including both.
+EX: A decimal number
+VAR:
+show random();
+EX: A whole number from 1 to 6
+VAR:
+show random(1, 6);
+ERR: One argument
+show random(5);
+SEE: fn-random_seed fn-random_item fn-shuffle
+
+@@ fn-random_seed | random_seed | math | 0.0.5
+SUM: Makes the random numbers repeat the same sequence on every run.
+SYN: random_seed(number)
+PAR: number | number | A whole number that selects the sequence.
+RET: nothing
+DES: After the same seed, [[fn-random]], [[fn-random_item]] and [[fn-shuffle]] give the same results on the same computer.
+EX: The same number twice
+random_seed(7);
+$a = random(1, 1000);
+random_seed(7);
+$b = random(1, 1000);
+show $a == $b;
+SEE: fn-random
+
+@@ fn-clamp | clamp | math | 0.0.2
+SUM: Limits a number to a range.
+SYN: clamp(number, min, max)
+PAR: number | number | The value.
+PAR: min | number | The lower limit.
+PAR: max | number | The upper limit. It must not be smaller than min.
+RET: number
+EX: A value above the range
+show clamp(15, 0, 10);
+EX: A value inside the range
+show clamp(5, 0, 10);
+ERR: A min larger than the max
+show clamp(5, 10, 0);
+SEE: fn-min fn-max
+
+@@ fn-sign | sign | math | 0.0.2
+SUM: Gives -1, 0 or 1 depending on the sign of a number.
+SYN: sign(number)
+PAR: number | number | The value.
+RET: number
+EX: A negative number
+show sign(-4);
+EX: Zero
+show sign(0);
+SEE: fn-abs
+
+@@ fn-fixed | fixed | math | 0.0.2
+SUM: Turns a number into text with an exact number of decimal places.
+SYN: fixed(number, places)
+PAR: number | number | The value.
+PAR: places | number | A whole number from 0 to 20.
+RET: text
+EX: Two decimal places
+show fixed(19.5, 2);
+EX: No decimal places
+show fixed(2.6, 0);
+ERR: Too many places
+show fixed(1, 21);
+SEE: fn-round number-display
+
+@@ fn-text | text | conv | 0.0.1
+SUM: Turns any value into text.
+SYN: text(value)
+PAR: value | any | The value to convert.
+RET: text
+DES: The result is the same text [[st-show]] would print for the value.
+EX: A number
+show text(42) + "!";
+EX: A list
+show text([1, 2]);
+SEE: fn-number fn-type_of op-join-text
+
+@@ fn-number | number | conv | 0.0.1
+SUM: Turns a value into a number.
+SYN: number(value)
+PAR: value | number, text or boolean | The value to convert.
+RET: number
+DES: A number is returned unchanged. `true` gives 1 and `false` gives 0. Text is read as a number after leading and trailing spaces are removed.
+EX: Text
+show number("12.5") + 1;
+EX: Text with spaces around it
+show number("  7  ");
+EX: A boolean
+show number(true);
+ERR: Text that is not a number
+show number("abc");
+ERR: A list
+show number([1]);
+SEE: fn-text fn-type_of fn-ask_number
+
+@@ fn-type_of | type_of | conv | 0.0.1
+SUM: Gives the name of the type of a value.
+SYN: type_of(value)
+PAR: value | any | The value to inspect.
+RET: text
+DES: The names are `number`, `string`, `boolean`, `list`, `dictionary`, `nothing` and `task`.
+EX: A number
+show type_of(1);
+EX: Text
+show type_of("a");
+EX: A list
+show type_of([1]);
+SEE: type-number type-text type-boolean type-list type-dictionary type-nothing type-task
+
+@@ fn-uppercase | uppercase | text | 0.0.1
+SUM: Changes the letters A to Z of a text to upper case.
+SYN: uppercase(text)
+PAR: text | text | The text. Other types are converted to text.
+RET: text
+EX: Upper case
+show uppercase("Hello");
+SEE: fn-lowercase fn-capitalize
+
+@@ fn-lowercase | lowercase | text | 0.0.1
+SUM: Changes the letters A to Z of a text to lower case.
+SYN: lowercase(text)
+PAR: text | text | The text. Other types are converted to text.
+RET: text
+EX: Lower case
+show lowercase("Hello");
+SEE: fn-uppercase
+
+@@ fn-capitalize | capitalize | text | 0.0.2
+SUM: Changes the first letter of a text to upper case and leaves the rest unchanged.
+SYN: capitalize(text)
+PAR: text | text | The text.
+RET: text
+EX: Capitalizing
+show capitalize("hello world");
+SEE: fn-uppercase
+
+@@ fn-trim | trim | text | 0.0.1
+SUM: Removes spaces, tabs and line breaks from both ends of a text.
+SYN: trim(text)
+PAR: text | text | The text.
+RET: text
+EX: Trimming
+show "[" + trim("  hi  ") + "]";
+SEE: fn-pad_left fn-split
+
+@@ fn-length | length | text | 0.0.1
+SUM: Gives the number of bytes in text, items in a list, or keys in a dictionary.
+SYN: length(text)
+SYN: length(list)
+SYN: length(dictionary)
+PAR: value | text, list or dictionary | The value to measure.
+RET: number
+DES: Text is counted in bytes, so a character outside basic ASCII counts as more than one. See [[fn-text_width]].
+EX: Text
+show length("hello");
+EX: A list
+show length([1, 2, 3]);
+EX: A dictionary
+show length({ a: 1; b: 2; });
+ERR: A number
+show length(5);
+SEE: fn-text_width fn-is_empty fn-count
+
+@@ fn-text_width | text_width | text | 0.0.5 
+SUM: Gives the number of characters in a text, counting a multi-byte character as one.
+SYN: text_width(text)
+PAR: text | text | The text.
+RET: number
+EX: Counting characters and bytes
+show text_width("é");
+show length("é");
+SEE: fn-length
+
+@@ fn-contains | contains | text | 0.0.1
+SUM: Tests whether text holds a piece of text, a list holds an item, or a dictionary holds a key.
+SYN: contains(text, part)
+SYN: contains(list, item)
+SYN: contains(dictionary, key)
+PAR: collection | text, list or dictionary | Where to look.
+PAR: item | any | What to look for. For a dictionary, the key.
+RET: boolean
+EX: In text
+show contains("waste", "ast");
+EX: In a list
+show contains([1, 2, 3], 2);
+EX: In a dictionary
+show contains({ a: 1; }, "a");
+ERR: A number as the collection
+show contains(5, 1);
+SEE: fn-find fn-starts_with fn-ends_with
+
+@@ fn-starts_with | starts_with | text | 0.0.1
+SUM: Tests whether a text begins with another text.
+SYN: starts_with(text, prefix)
+PAR: text | text | The text to test.
+PAR: prefix | text | The beginning to look for.
+RET: boolean
+EX: A matching beginning
+show starts_with("waste", "wa");
+SEE: fn-ends_with fn-contains
+
+@@ fn-ends_with | ends_with | text | 0.0.1
+SUM: Tests whether a text ends with another text.
+SYN: ends_with(text, suffix)
+PAR: text | text | The text to test.
+PAR: suffix | text | The ending to look for.
+RET: boolean
+EX: A matching ending
+show ends_with("waste", "te");
+SEE: fn-starts_with fn-contains
+
+@@ fn-split | split | text | 0.0.1
+SUM: Cuts a text into a list of pieces at every occurrence of a separator.
+SYN: split(text, separator)
+PAR: text | text | The text to cut.
+PAR: separator | text | Where to cut. An empty text cuts between every character.
+RET: list
+EX: Cutting at commas
+show split("a,b,c", ",");
+EX: Empty pieces are kept
+show split("a,,b", ",");
+EX: An empty separator
+show split("abc", "");
+SEE: fn-join fn-lines fn-words
+
+@@ fn-join | join | text | 0.0.1
+SUM: Joins the items of a list into one text.
+SYN: join(list)
+SYN: join(list, separator)
+PAR: list | list | The items. Each is converted to text.
+PAR: separator | text | Optional. Put between the items. Default: none.
+RET: text
+EX: With a separator
+show join(["a", "b", "c"], "-");
+EX: Without a separator
+show join([1, 2, 3]);
+SEE: fn-split
+
+@@ fn-replace | replace | text | 0.0.1
+SUM: Replaces every occurrence of a piece of text.
+SYN: replace(text, find, replacement)
+PAR: text | text | The original text.
+PAR: find | text | What to replace. It must not be empty.
+PAR: replacement | text | What to put instead.
+RET: text
+EX: Replacing
+show replace("a-b-c", "-", "+");
+ERR: Nothing to look for
+show replace("abc", "", "x");
+SEE: fn-split fn-find
+
+@@ fn-slice | slice | text | 0.0.1
+SUM: Gives part of a text or list, from one position to another.
+SYN: slice(text, start)
+SYN: slice(text, start, end)
+SYN: slice(list, start)
+SYN: slice(list, start, end)
+PAR: value | text or list | What to cut from.
+PAR: start | number | The first position. Positions start at 1. A value below 1 is treated as 1.
+PAR: end | number | Optional. The last position, included. Default: the end. A value past the end is treated as the end.
+RET: text or list, matching the first argument
+EX: Part of a text
+show slice("hello", 2, 4);
+EX: From a position to the end
+show slice("hello", 3);
+EX: Part of a list
+show slice([10, 20, 30, 40], 2, 3);
+EX: Start after end
+show "[" + slice("hello", 4, 2) + "]";
+SEE: fn-substring fn-take fn-drop
+
+@@ fn-substring | substring | text | 0.0.1
+SUM: Another name for [[fn-slice]].
+SYN: substring(text, start)
+SYN: substring(text, start, end)
+EX: Part of a text
+show substring("hello", 2, 3);
+SEE: fn-slice
+
+@@ fn-find | find | text | 0.0.1
+SUM: Gives the position of the first occurrence of a piece of text in a text, or of an item in a list.
+SYN: find(text, part)
+SYN: find(list, item)
+PAR: value | text or list | Where to look.
+PAR: part | any | What to look for.
+RET: number
+DES: The result is 0 when nothing is found.
+EX: In text
+show find("hello", "l");
+EX: Not found
+show find("hello", "z");
+EX: In a list
+show find([5, 6, 7], 6);
+SEE: fn-contains
+
+@@ fn-pad_left | pad_left | text | 0.0.2
+SUM: Adds characters to the left of a text until it has a given length.
+SYN: pad_left(text, width)
+SYN: pad_left(text, width, character)
+PAR: text | text | The text. Other types are converted to text.
+PAR: width | number | The wanted length, a whole number.
+PAR: character | text | Optional. One character. Default: a space.
+RET: text
+DES: A text that is already as long as the width, or longer, is returned unchanged.
+EX: Padding with zeros
+show pad_left(5, 3, "0");
+EX: A text that is already long enough
+show pad_left("abcd", 2);
+SEE: fn-pad_right
+
+@@ fn-pad_right | pad_right | text | 0.0.2
+SUM: Adds characters to the right of a text until it has a given length.
+SYN: pad_right(text, width)
+SYN: pad_right(text, width, character)
+PAR: text | text | The text. Other types are converted to text.
+PAR: width | number | The wanted length, a whole number.
+PAR: character | text | Optional. One character. Default: a space.
+RET: text
+EX: Padding with dots
+show pad_right("ab", 5, ".");
+SEE: fn-pad_left
+
+@@ fn-lines | lines | text | 0.0.2
+SUM: Cuts a text into a list of lines.
+SYN: lines(text)
+PAR: text | text | The text.
+RET: list
+DES: A line break at the very end does not create an extra empty line. `\r\n` is treated as one line break.
+EX: Three lines
+show lines("a\nb\nc\n");
+SEE: fn-words fn-split fn-read_lines
+
+@@ fn-words | words | text | 0.0.2
+SUM: Cuts a text into a list of words separated by spaces, tabs or line breaks.
+SYN: words(text)
+PAR: text | text | The text.
+RET: list
+EX: Repeated spaces
+show words("  the quick   fox ");
+SEE: fn-lines fn-split
+
+@@ fn-char_code | char_code | text | 0.0.2
+SUM: Gives the number of the first character of a text.
+SYN: char_code(text)
+PAR: text | text | A text that is not empty.
+RET: number
+EX: The code of A
+show char_code("A");
+ERR: Empty text
+show char_code("");
+SEE: fn-char_from
+
+@@ fn-char_from | char_from | text | 0.0.2
+SUM: Gives the character that has a given number.
+SYN: char_from(number)
+PAR: number | number | A whole number from 1 to 127.
+RET: text
+EX: The character for 66
+show char_from(66);
+ERR: A number out of range
+show char_from(200);
+SEE: fn-char_code

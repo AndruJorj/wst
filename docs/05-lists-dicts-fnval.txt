@@ -1,0 +1,354 @@
+@@ fn-sort | sort | list | 0.0.1
+SUM: Gives a new list with the items in order.
+SYN: sort(list)
+PAR: list | list | The list to sort. It is not changed.
+RET: list
+DES: Numbers come first, from smallest to largest. Then text, in byte order. Then all other values, ordered by their text form.
+EX: Numbers
+show sort([3, 1, 2]);
+EX: Text
+show sort(["pear", "apple"]);
+EX: Numbers before text
+show sort(["b", 2, "a", 1]);
+ERR: Not a list
+show sort(5);
+SEE: fn-sort_by fn-reverse
+
+@@ fn-sort_by | sort_by | list | 0.0.2
+SUM: Sorts a list of dictionaries by the value stored under one key.
+SYN: sort_by(list, key)
+PAR: list | list | A list of dictionaries.
+PAR: key | text | The key to sort by. Every dictionary must have it.
+RET: list
+DES: Values are ordered as in [[fn-sort]]. Items with equal values keep their order.
+EX: Sorting records by name
+show sort_by([{ n: "b"; a: 2; }, { n: "a"; a: 1; }], "n");
+ERR: A dictionary without the key
+show sort_by([{ n: 1; }], "x");
+SEE: fn-sort
+
+@@ fn-reverse | reverse | list | 0.0.1
+SUM: Gives a list or a text in reverse order.
+SYN: reverse(list)
+SYN: reverse(text)
+PAR: value | list or text | The value to reverse. It is not changed.
+RET: list or text, matching the argument
+EX: A list
+show reverse([1, 2, 3]);
+EX: A text
+show reverse("abc");
+SEE: fn-sort
+
+@@ fn-range | range | list | 0.0.1
+SUM: Gives a list of whole numbers.
+SYN: range(end)
+SYN: range(start, end)
+SYN: range(start, end, step)
+PAR: start | number | The first number. Default: 1.
+PAR: end | number | The last number, included.
+PAR: step | number | Optional. The distance between numbers. Default: 1, or -1 when start is larger than end.
+RET: list
+DES: All arguments must be whole numbers. A step of 0 is an error. The result may not have more than 10,000,000 items.
+EX: One argument
+show range(5);
+EX: Start and end
+show range(3, 6);
+EX: Counting down
+show range(5, 1);
+EX: With a step
+show range(2, 8, 3);
+ERR: A step of zero
+show range(1, 5, 0);
+ERR: A list that is too long
+show range(1, 20000000);
+SEE: for-each-counting fn-take
+
+@@ fn-first | first | list | 0.0.2
+SUM: Gives the first item of a list, or the first character of a text.
+SYN: first(list)
+SYN: first(text)
+PAR: value | list or text | It must not be empty.
+RET: the item, or text of one character
+EX: A list
+show first([7, 8, 9]);
+EX: A text
+show first("abc");
+ERR: An empty list
+show first([]);
+SEE: fn-last fn-take
+
+@@ fn-last | last | list | 0.0.2
+SUM: Gives the last item of a list, or the last character of a text.
+SYN: last(list)
+SYN: last(text)
+PAR: value | list or text | It must not be empty.
+RET: the item, or text of one character
+EX: A list
+show last([7, 8, 9]);
+EX: A text
+show last("abc");
+SEE: fn-first fn-drop
+
+@@ fn-unique | unique | list | 0.0.2
+SUM: Gives a new list without repeated items.
+SYN: unique(list)
+PAR: list | list | The list.
+RET: list
+DES: The first occurrence of each item is kept, in its original order.
+EX: Removing repeats
+show unique([1, 1, 2, 1, 3]);
+SEE: fn-count fn-contains
+
+@@ fn-count | count | list | 0.0.2
+SUM: Counts how often a piece of text occurs in a text, or an item in a list.
+SYN: count(text, part)
+SYN: count(list, item)
+PAR: collection | text or list | Where to count.
+PAR: item | any | What to count. For text, it must not be empty.
+RET: number
+DES: In text, occurrences do not overlap.
+EX: In text
+show count("banana", "an");
+EX: Occurrences do not overlap
+show count("aaa", "aa");
+EX: In a list
+show count([1, 2, 1, 1], 1);
+SEE: fn-contains fn-find fn-unique
+
+@@ fn-is_empty | is_empty | list | 0.0.2
+SUM: Tests whether a value is empty.
+SYN: is_empty(value)
+PAR: value | text, list, dictionary or nothing | The value to test.
+RET: boolean
+DES: `nothing`, empty text, an empty list and an empty dictionary are empty.
+EX: An empty list
+show is_empty([]);
+EX: Text that is not empty
+show is_empty("a");
+EX: Nothing
+show is_empty(nothing);
+ERR: A number
+show is_empty(5);
+SEE: fn-length
+
+@@ fn-take | take | list | 0.0.4
+SUM: Gives the first items of a list, or the first characters of a text.
+SYN: take(list, count)
+SYN: take(text, count)
+PAR: value | list or text | What to take from.
+PAR: count | number | A whole number, 0 or more. A count larger than the length takes everything.
+RET: list or text, matching the first argument
+EX: A list
+show take([1, 2, 3], 2);
+EX: A text
+show take("hello", 2);
+SEE: fn-drop fn-slice
+
+@@ fn-drop | drop | list | 0.0.4
+SUM: Gives a list or text without its first items.
+SYN: drop(list, count)
+SYN: drop(text, count)
+PAR: value | list or text | What to drop from.
+PAR: count | number | A whole number, 0 or more. A count larger than the length leaves nothing.
+RET: list or text, matching the first argument
+EX: A text
+show drop("hello", 2);
+EX: A count larger than the list
+show drop([1, 2, 3], 5);
+SEE: fn-take fn-slice
+
+@@ fn-zip | zip | list | 0.0.4
+SUM: Pairs up the items of two lists.
+SYN: zip(list1, list2)
+PAR: list1 | list | The first list.
+PAR: list2 | list | The second list.
+RET: list of two-item lists
+DES: The result stops at the end of the shorter list.
+EX: Pairing
+show zip([1, 2], ["a", "b"]);
+SEE: fn-numbered fn-pairs
+
+@@ fn-numbered | numbered | list | 0.0.4
+SUM: Pairs every item of a list with its position.
+SYN: numbered(list)
+PAR: list | list | The list.
+RET: list of `[position, item]` lists
+EX: Numbering items
+show numbered(["x", "y"]);
+SEE: fn-zip
+
+@@ fn-flatten | flatten | list | 0.0.4
+SUM: Joins the lists inside a list into one list, one level deep.
+SYN: flatten(list)
+PAR: list | list | A list that may hold lists.
+RET: list
+EX: Flattening
+show flatten([[1, 2], [3], 4]);
+SEE: op-join-lists
+
+@@ fn-random_item | random_item | list | 0.0.2
+SUM: Gives a random item of a list.
+SYN: random_item(list)
+PAR: list | list | It must not be empty.
+RET: the item
+EX: Picking an item
+VAR:
+show random_item(["red", "green", "blue"]);
+ERR: An empty list
+show random_item([]);
+SEE: fn-shuffle fn-random
+
+@@ fn-shuffle | shuffle | list | 0.0.2
+SUM: Gives a new list with the items in random order.
+SYN: shuffle(list)
+PAR: list | list | The list. It is not changed.
+RET: list
+EX: Shuffling
+VAR:
+show shuffle([1, 2, 3, 4]);
+SEE: fn-random_item fn-random_seed
+
+@@ fn-keys | keys | dict | 0.0.1
+SUM: Gives the keys of a dictionary as a list.
+SYN: keys(dictionary)
+PAR: dictionary | dictionary | The dictionary.
+RET: list of text
+EX: Listing keys
+show keys({ a: 1; b: 2; });
+ERR: Not a dictionary
+show keys([1]);
+SEE: fn-values fn-pairs dictionary-order
+
+@@ fn-values | values | dict | 0.0.1
+SUM: Gives the values of a dictionary as a list.
+SYN: values(dictionary)
+PAR: dictionary | dictionary | The dictionary.
+RET: list
+EX: Listing values
+show values({ a: 1; b: 2; });
+SEE: fn-keys fn-pairs
+
+@@ fn-pairs | pairs | dict | 0.0.2
+SUM: Gives the keys and values of a dictionary as a list of `[key, value]` lists.
+SYN: pairs(dictionary)
+PAR: dictionary | dictionary | The dictionary.
+RET: list
+EX: Listing pairs
+show pairs({ x: 1; y: 2; });
+SEE: fn-keys fn-values fn-zip
+
+@@ fn-merge | merge | dict | 0.0.2
+SUM: Gives a new dictionary with the keys of two dictionaries.
+SYN: merge(dictionary1, dictionary2)
+PAR: dictionary1 | dictionary | The first dictionary.
+PAR: dictionary2 | dictionary | The second dictionary. Its values replace equal keys of the first.
+RET: dictionary
+EX: Merging
+show merge({ a: 1; b: 2; }, { b: 9; c: 3; });
+ERR: A list as an argument
+show merge({ a: 1; }, [1]);
+SEE: fn-keys op-dot-assign
+
+@@ fn-call | call | fnval | 0.0.2
+SUM: Calls a function whose name is given as text.
+SYN: call(name)
+SYN: call(name, argument, ...)
+PAR: name | text | The name of a user-defined or built-in function.
+PAR: argument | any | Arguments passed to the function.
+RET: the value returned by the function
+EX: Calling by name
+function add $a, $b { return $a + $b; }
+show call("add", 2, 3);
+ERR: A name that does not exist
+show call("nope");
+SEE: fn-function_exists fn-map
+
+@@ fn-function_exists | function_exists | fnval | 0.0.2
+SUM: Tests whether a function with a given name exists.
+SYN: function_exists(name)
+PAR: name | text | A function name.
+RET: boolean
+EX: A built-in and a missing name
+show function_exists("round");
+show function_exists("nope");
+SEE: fn-call
+
+@@ fn-map | map | fnval | 0.0.2
+SUM: Gives a list of the results of calling a function on every item of a list.
+SYN: map(list, name)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes one argument.
+RET: list
+EX: Doubling
+function double $x { return $x * 2; }
+show map([1, 2, 3], "double");
+EX: Using a built-in function
+show map(["a", "b"], "uppercase");
+SEE: fn-filter fn-reduce fn-each ex-comprehension
+
+@@ fn-filter | filter | fnval | 0.0.2
+SUM: Gives a list of the items for which a function returns true.
+SYN: filter(list, name)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes one argument and returns a boolean.
+RET: list
+EX: Keeping large numbers
+function big $x { return $x > 4; }
+show filter([1, 5, 9], "big");
+ERR: A function that does not return a boolean
+function f $x { return 1; }
+show filter([1], "f");
+SEE: fn-map fn-reduce ex-comprehension-where
+
+@@ fn-reduce | reduce | fnval | 0.0.2
+SUM: Combines the items of a list into one value by calling a function repeatedly.
+SYN: reduce(list, name)
+SYN: reduce(list, name, start)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes two arguments: the total so far and the next item.
+PAR: start | any | Optional. The first total. Without it, the first item is the first total and the list must not be empty.
+RET: the final total
+EX: Adding
+function plus $a, $b { return $a + $b; }
+show reduce([1, 2, 3, 4], "plus");
+EX: With a start value
+function plus $a, $b { return $a + $b; }
+show reduce([1, 2], "plus", 10);
+ERR: An empty list and no start value
+function plus $a, $b { return $a + $b; }
+show reduce([], "plus");
+SEE: fn-map fn-filter fn-sum
+
+@@ fn-each | each | fnval | 0.0.4
+SUM: Calls a function on every item of a list, for its effect.
+SYN: each(list, name)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes one argument.
+RET: nothing
+EX: Showing every item
+function say $x { show "item", $x; }
+each([1, 2], "say");
+SEE: fn-map st-for-each-list
+
+@@ fn-any | any | fnval | 0.0.4
+SUM: Tests whether a function returns true for at least one item of a list.
+SYN: any(list, name)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes one argument and returns a boolean.
+RET: boolean
+EX: One large number
+function big $x { return $x > 4; }
+show any([1, 5], "big");
+SEE: fn-all fn-filter
+
+@@ fn-all | all | fnval | 0.0.4
+SUM: Tests whether a function returns true for every item of a list.
+SYN: all(list, name)
+PAR: list | list | The items.
+PAR: name | text | The name of a function that takes one argument and returns a boolean.
+RET: boolean
+DES: An empty list gives `true`.
+EX: Not every number is large
+function big $x { return $x > 4; }
+show all([1, 5], "big");
+SEE: fn-any fn-filter

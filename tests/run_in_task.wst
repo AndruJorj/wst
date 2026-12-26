@@ -1,0 +1,11 @@
+# running programs from inside a task (a task runs on its own thread)
+function worker $word {
+    $r = run(["echo", $word]);
+    yield trim($r.output);
+    $r = run("echo second " + $word);
+    yield trim($r.output);
+}
+$t = new_task("worker", "hello");
+show resume($t);
+show resume($t);
+show collect(new_task("worker", "again"));

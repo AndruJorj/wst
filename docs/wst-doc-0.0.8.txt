@@ -1,0 +1,244 @@
+@@ fn-parse_arguments | parse_arguments | system | 0.0.8
+SUM: Splits the words after the program name into flags and plain words.
+SYN: parse_arguments()
+RET: dictionary with the keys `flags` and `positional`
+DES: A word starting with `--` is a flag. `--count=3` sets `flags.count` to `"3"`. A flag written on its own, with no `=`, sets it to `true` instead. Every other word is added to `positional`, in the order it was typed. See [[fn-arguments]] for the same words, unsorted.
+EX: Flags and plain words
+NORUN:
+$ wst tool.wst --count=3 --verbose report.txt
+show parse_arguments();
+SEE: fn-arguments fn-program_name
+
+@@ fn-set_environment | set_environment | system | 0.0.8
+SUM: Sets an environment variable.
+SYN: set_environment(name, value)
+PAR: name | text | The variable name.
+PAR: value | any | The new value. Other types are converted to text.
+RET: nothing
+DES: The change lasts for the rest of this program, and is passed on to anything started afterwards with [[fn-run]] or [[fn-run_live]].
+EX: Setting and reading a variable
+set_environment("GREETING", "hi");
+show environment("GREETING");
+SEE: fn-environment fn-run
+
+@@ fn-mime_type | mime_type | system | 0.0.8
+SUM: Guesses the MIME type of a file from its extension.
+SYN: mime_type(path)
+PAR: path | text | A file name or path. The file does not need to exist.
+RET: text
+DES: Only the extension is looked at, never the file's actual contents. An extension that is not recognized gives `application/octet-stream`.
+EX: Two file names
+show mime_type("photo.png"), mime_type("notes.txt");
+EX: An extension that is not known
+show mime_type("data.xyz");
+SEE: fn-file_extension
+
+@@ fn-base64_encode | base64_encode | codec | 0.0.8
+SUM: Encodes text as base64.
+SYN: base64_encode(value)
+PAR: value | any | The data to encode. Other types are converted to text first.
+RET: text
+DES: Uses the standard base64 alphabet (`A`-`Z`, `a`-`z`, `0`-`9`, `+`, `/`) with `=` padding, as described in RFC 4648.
+EX: Encoding text
+show base64_encode("Hello world");
+SEE: fn-base64_decode fn-base64url_encode
+
+@@ fn-base64_decode | base64_decode | codec | 0.0.8
+SUM: Decodes base64 text back to its original form.
+SYN: base64_decode(text)
+PAR: text | text | Base64 text, as produced by [[fn-base64_encode]].
+RET: text
+DES: Spaces and `=` padding are ignored. The decoded bytes may not be valid text on their own; write them straight to a file if they are binary data.
+EX: A round trip
+show base64_decode(base64_encode("Hello world"));
+ERR: A character that is not part of base64
+show base64_decode("not valid!!");
+SEE: fn-base64_encode
+
+@@ fn-base64url_encode | base64url_encode | codec | 0.0.8
+SUM: Encodes text as base64, using the URL- and filename-safe alphabet.
+SYN: base64url_encode(value)
+PAR: value | any | The data to encode. Other types are converted to text first.
+RET: text
+DES: The same as [[fn-base64_encode]], except `-` and `_` are used instead of `+` and `/`, and no `=` padding is added. The result can be used directly inside a URL or a file name.
+EX: Encoding text that contains '+' and '/' in plain base64
+show base64url_encode("subjects?x>y");
+SEE: fn-base64url_decode fn-base64_encode
+
+@@ fn-base64url_decode | base64url_decode | codec | 0.0.8
+SUM: Decodes URL-safe base64 text back to its original form.
+SYN: base64url_decode(text)
+PAR: text | text | Text produced by [[fn-base64url_encode]].
+RET: text
+DES: Also accepts standard base64 padded with `=`, so either alphabet can be read back.
+EX: A round trip
+show base64url_decode(base64url_encode("subjects?x>y"));
+SEE: fn-base64url_encode fn-base64_decode
+
+@@ fn-url_encode | url_encode | codec | 0.0.8
+SUM: Percent-encodes text so it can be used inside a URL.
+SYN: url_encode(value)
+PAR: value | any | The data to encode. Other types are converted to text first.
+RET: text
+DES: Letters, digits and the characters `-`, `_`, `.`, `~` are left unchanged. Everything else, including spaces, becomes `%` followed by two hexadecimal digits.
+EX: Encoding a piece of text with spaces and punctuation
+show url_encode("a b+c?d=e&f");
+SEE: fn-url_decode fn-base64_encode
+
+@@ fn-url_decode | url_decode | codec | 0.0.8
+SUM: Reverses percent-encoding.
+SYN: url_decode(text)
+PAR: text | text | Text produced by [[fn-url_encode]], or any percent-encoded text.
+RET: text
+DES: Every `%XX` is turned back into one character. As is usual for text from a web form, a `+` is turned into a space.
+EX: A round trip
+show url_decode(url_encode("a b+c?d=e&f"));
+ERR: A '%' not followed by two hexadecimal digits
+show url_decode("50% off");
+SEE: fn-url_encode
+
+@@ fn-crc32 | crc32 | codec | 0.0.8
+SUM: Gives the CRC-32 checksum of text.
+SYN: crc32(value)
+PAR: value | any | The data to check. Other types are converted to text first.
+RET: number
+DES: The same 32-bit checksum used by zip, gzip and PNG files. It is for catching accidental corruption, not for security.
+EX: A known checksum
+show crc32("abc");
+SEE: fn-crc32_file fn-sha256
+
+@@ fn-crc32_file | crc32_file | codec | 0.0.8
+SUM: Gives the CRC-32 checksum of a whole file.
+SYN: crc32_file(path)
+PAR: path | text | The file to read.
+RET: number
+EX: Checking a file
+write "abc" to file "demo_crc.txt";
+show crc32_file("demo_crc.txt");
+delete_file("demo_crc.txt");
+ERR: A file that does not exist
+show crc32_file("missing.bin");
+SEE: fn-crc32 fn-sha256_file
+
+@@ fn-sha256 | sha256 | codec | 0.0.8
+SUM: Gives the SHA-256 hash of text.
+SYN: sha256(value)
+PAR: value | any | The data to hash. Other types are converted to text first.
+RET: text: 64 lower-case hexadecimal characters
+DES: A good way to check that two pieces of data are the same, or that a file has not changed, without comparing them byte for byte.
+EX: A known hash
+show sha256("abc");
+EX: The hash of empty text
+show sha256("");
+SEE: fn-sha256_file fn-crc32
+
+@@ fn-sha256_file | sha256_file | codec | 0.0.8
+SUM: Gives the SHA-256 hash of a whole file.
+SYN: sha256_file(path)
+PAR: path | text | The file to read.
+RET: text: 64 lower-case hexadecimal characters
+EX: Hashing a file
+write "abc" to file "demo_sha.txt";
+show sha256_file("demo_sha.txt");
+delete_file("demo_sha.txt");
+ERR: A file that does not exist
+show sha256_file("missing.bin");
+SEE: fn-sha256 fn-crc32_file
+
+@@ fn-is_digit | is_digit | text | 0.0.8
+SUM: Tests whether every character of a text is a digit.
+SYN: is_digit(text)
+PAR: text | text | The text to test.
+RET: boolean
+DES: Empty text gives `false`, since it has no digits to point to.
+EX: Digits and a mixed text
+show is_digit("12345"), is_digit("12a45");
+SEE: fn-is_letter fn-is_space fn-number
+
+@@ fn-is_letter | is_letter | text | 0.0.8
+SUM: Tests whether every character of a text is a letter.
+SYN: is_letter(text)
+PAR: text | text | The text to test.
+RET: boolean
+EX: A word and a word with a digit in it
+show is_letter("hello"), is_letter("h3llo");
+SEE: fn-is_digit fn-is_upper fn-is_lower
+
+@@ fn-is_upper | is_upper | text | 0.0.8
+SUM: Tests whether every letter of a text is upper case.
+SYN: is_upper(text)
+PAR: text | text | The text to test.
+RET: boolean
+DES: Characters that are not letters (digits, spaces, punctuation) are allowed and ignored. The text must contain at least one letter.
+EX: Upper case, with and without a digit
+show is_upper("HELLO"), is_upper("HELLO1"), is_upper("hello");
+SEE: fn-is_lower fn-uppercase
+
+@@ fn-is_lower | is_lower | text | 0.0.8
+SUM: Tests whether every letter of a text is lower case.
+SYN: is_lower(text)
+PAR: text | text | The text to test.
+RET: boolean
+DES: Characters that are not letters are allowed and ignored. The text must contain at least one letter.
+EX: Lower case text
+show is_lower("hello world");
+SEE: fn-is_upper fn-lowercase
+
+@@ fn-is_space | is_space | text | 0.0.8
+SUM: Tests whether a text is made up only of spaces, tabs and line breaks.
+SYN: is_space(text)
+PAR: text | text | The text to test.
+RET: boolean
+DES: Empty text gives `false`.
+EX: Blank text and a word
+show is_space("   "), is_space(" a ");
+SEE: fn-trim fn-is_digit
+
+@@ fn-format_size | format_size | fmt | 0.0.8
+SUM: Turns a number of bytes into human-readable text.
+SYN: format_size(number)
+PAR: number | number | A size in bytes, 0 or more.
+RET: text
+DES: Uses `bytes`, `KB`, `MB`, `GB`, `TB` and `PB`, dividing by 1024 each time. A whole number of a unit is shown with no decimal point; anything else gets one decimal place.
+EX: A few sizes
+show format_size(500), format_size(2048), format_size(12582912);
+ERR: A negative number
+show format_size(-1);
+SEE: fn-file_size fn-format_timestamp fn-table_create
+
+@@ fn-format_timestamp | format_timestamp | fmt | 0.0.8
+SUM: Turns a number of seconds since 1970 into readable date and time text.
+SYN: format_timestamp(number)
+PAR: number | number | A timestamp, in the same unit as [[fn-timestamp]] and [[fn-file_modified]].
+RET: text, in the form `YYYY-MM-DD HH:MM:SS`
+DES: Shown in the computer's own time zone, the same way [[fn-current_time]] shows the current moment.
+EX: The very first second
+show format_timestamp(0);
+EX: How old a file is
+write "x" to file "demo_age.txt";
+show format_timestamp(file_modified("demo_age.txt"));
+delete_file("demo_age.txt");
+SEE: fn-file_modified fn-timestamp fn-current_time
+
+@@ fn-table_create | table_create | fmt | 0.0.8
+SUM: Lines up headings and rows of data into one block of text, ready to print.
+SYN: table_create(headings, rows)
+PAR: headings | list | The column headings, in order.
+PAR: rows | list of lists | Each inner list is one row, with a value for every heading, in the same order.
+RET: text
+DES: Every value is converted to text and the columns are padded to line up, drawn with `+`, `-` and `|`. Show the result with [[st-show]].
+EX: A table with two rows
+$t = table_create(["Name", "Size"], [["kernel", "12 MB"], ["config", "2 KB"]]);
+show $t;
+ERR: A row with the wrong number of values
+show table_create(["a", "b"], [["x"]]);
+SEE: st-show fn-format_size fn-join
+
+@@ version-0-0-8 | Version 0.0.8 | ref | 0.0.8
+SUM: Added command-line argument parsing, environment-variable setting, MIME guessing, base64 and URL encoding, checksums, human-readable size and time text, character tests, and table formatting.
+NOTE: System: [[fn-parse_arguments]], [[fn-set_environment]], [[fn-mime_type]].
+NOTE: Codec: [[fn-base64_encode]], [[fn-base64_decode]], [[fn-base64url_encode]], [[fn-base64url_decode]], [[fn-url_encode]], [[fn-url_decode]], [[fn-crc32]], [[fn-crc32_file]], [[fn-sha256]], [[fn-sha256_file]].
+NOTE: Text: [[fn-is_digit]], [[fn-is_letter]], [[fn-is_upper]], [[fn-is_lower]], [[fn-is_space]].
+NOTE: Formatting: [[fn-format_size]], [[fn-format_timestamp]], [[fn-table_create]].
+NOTE: Two new source files: `codec.cpp` and `format.cpp`.
+SEE: version-0-0-6

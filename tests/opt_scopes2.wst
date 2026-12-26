@@ -1,0 +1,28 @@
+# The variable of a list-building loop at the top level, and in a function that handed the name over.
+$r = for each $fresh_top in [1, 2] give $fresh_top;
+try { show $fresh_top; } catch { show "caught:", $error; }
+$fresh_top = "now it exists";
+$r = for each $fresh_top in [1, 2] give $fresh_top * 2;
+show $fresh_top, $r;
+function glob_comp { global $zzz; $r = for each $zzz in [1, 2] give $zzz; try { return $zzz; } catch { return "gone: " + $error; } }
+show glob_comp();
+$zzz = "set";
+show glob_comp(), $zzz;
+for each $n in [1, 2, 3] { $sq = for each $m in [$n, $n + 1] give $m * $m; show $sq; }
+try { show $m; } catch { show "caught:", $error; }
+
+# error variables and loop variables made at the top level stay around
+try { throw "oops"; } catch $caught { }
+show $caught;
+for each $lv in [] { }
+try { show $lv; } catch { show "caught:", $error; }
+for each $lv2 in [7, 8] { }
+show $lv2;
+
+# many globals
+$g1 = 1; $g2 = 2; $g3 = 3; $g4 = 4; $g5 = 5; $g6 = 6; $g7 = 7; $g8 = 8; $g9 = 9; $g10 = 10;
+function sum_globals { return $g1 + $g2 + $g3 + $g4 + $g5 + $g6 + $g7 + $g8 + $g9 + $g10; }
+show sum_globals();
+function bump_all { $g1 += 1; $g5 += 1; $g10 += 1; add 0 to $unset_list_ok; }
+try { bump_all(); } catch { show "caught:", $error; }
+show sum_globals();

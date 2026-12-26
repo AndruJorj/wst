@@ -1,0 +1,35 @@
+# The point of 'when': the program says once how the screen follows a value, and every change is shown.
+$score = 0;
+$best = 0;
+when $score changes {
+    set_text("score_label", fill "Score: {$score}");
+    if $score > $best { $best = $score; }
+}
+when $best changes { set_text("best_label", fill "Best: {$best}"); }
+<window main>
+    title {
+        name: "Observable test";
+    }
+    body {
+        <text name="score_label">
+            "Score: 0"
+        </text>
+        <text name="best_label">
+            "Best: 0"
+        </text>
+        <button name="plus1">
+            text: "+1";
+            on_press: $score += 1;
+        </button>
+        <button name="plus5">
+            text: "+5";
+            on_press: {
+                $score += 5;
+            }
+        </button>
+        <button name="reset">
+            text: "Reset";
+            on_press: $score = 0;
+        </button>
+    }
+</window>

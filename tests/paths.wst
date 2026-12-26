@@ -1,0 +1,18 @@
+# join_path, file_name, folder_of, file_extension work on text only; nothing has to exist
+show join_path("a", "b"), join_path("a/", "b"), join_path("a", "/b"), join_path("a", "b", "c.txt");
+show "[" + join_path("") + "]", join_path("a"), join_path("", "b"), join_path("/", "x"), join_path(1, 2);
+show "[" + join_path("a", "") + "]", "[" + join_path("a", "/") + "]";
+show "--- file_name";
+for each $p in ["a/b/c.txt", "c.txt", "a/b/", "/", "", "a/b//", "/a", "dir.d/"] {
+    show "[" + $p + "]", "[" + file_name($p) + "]";
+}
+show "--- folder_of";
+for each $p in ["a/b/c.txt", "c.txt", "/c.txt", "a/b/", "a//b", "/", "", "a/"] {
+    show "[" + $p + "]", "[" + folder_of($p) + "]";
+}
+show "--- file_extension";
+for each $p in ["a.txt", "archive.tar.gz", "noext", ".profile", "a/b.d/c", "name.", "dir.d/", "x/.hidden.txt", ""] {
+    show "[" + $p + "]", "[" + file_extension($p) + "]";
+}
+try { file_name(); } catch { show "caught:", $error; }
+try { join_path(); } catch { show "caught:", $error; }

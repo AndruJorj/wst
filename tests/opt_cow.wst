@@ -1,0 +1,149 @@
+# Copies of text, lists and dictionaries are independent: changing one never changes another.
+$a = "abc";
+$b = $a;
+$b += "def";
+show $a, $b;
+$c = $a;
+$c += $c;
+show $a, $c;
+$s = "x";
+for each $i from 1 to 5 { $t = $s; $s += "y"; $t += "z"; show $s, $t; }
+function add_text $p { $p += "!"; return $p; }
+$u = "hey";
+show add_text($u), $u;
+$parts = [$u, $u];
+$parts[1] += "1";
+show $parts, $u;
+$dd = {k: $u;};
+$dd.k += "2";
+show $dd, $u;
+
+# lists
+$l = [1, 2, 3];
+$m = $l;
+add 4 to $m;
+$m[1] = "changed";
+show $l, $m;
+$n = [$l, $l];
+$n[1][1] = "first";
+$n[2] += [9];
+show $n, $l;
+$o = $n;
+$o[1][2] = "second copy";
+remove 1 from $o;
+show $n, $o;
+
+# lists that contain themselves (as they were)
+$self = [1];
+$self = [$self, $self];
+$self = [$self, $self];
+show $self;
+$grow = [1, 2];
+add $grow to $grow;
+show $grow;
+$grow += $grow;
+show $grow;
+$grow[1] = $grow;
+show $grow;
+$x = [1, 2];
+insert $x into $x at 1;
+show $x;
+
+# dictionaries
+$d = {k: [1, 2]; m: {n: "deep";};};
+$e = $d;
+$e.k[1] = "e";
+$e.m.n = "changed";
+$e.extra = $d;
+show $d;
+show $e;
+$f = {};
+for each $i from 1 to 12 { $f["k" + $i] = $i; }
+$g = $f;
+$g["k5"] = "five";
+remove "k6" from $g;
+$h = $g;
+$h["k7"] = "seven";
+show length($f), length($g), length($h), $f["k5"], $g["k5"], $f["k6"], get_or($g, "k6", "gone"), $g["k7"], $h["k7"];
+show contains($f, "k6"), contains($g, "k6"), contains($h, "k6");
+$d.self = $d;
+show $d;
+
+# functions get their own copy; what they return does not alias what they were given
+function change_list $p { add "added" to $p; $p[1] = "changed"; return $p; }
+function change_nested $p { $p[1][1] = "deep"; return $p; }
+function change_dict $p { $p.k = "pk"; $p.fresh = [1]; return $p; }
+function pass_through $p { return $p; }
+$orig = [[1, 2], [3]];
+$res = change_nested($orig);
+show $orig, $res;
+$copy = pass_through($orig);
+$copy[2][1] = "via copy";
+show $orig, $copy;
+$ol = [5, 6];
+show change_list($ol), $ol;
+$od = {k: "k"; z: 0;};
+show change_dict($od), $od;
+function swap_parts $p, $q { swap $p[1], $q[1]; return [$p, $q]; }
+$sp = [1, 2];
+$sq = [3, 4];
+show swap_parts($sp, $sq), $sp, $sq;
+
+# a loop runs over the list as it was when the loop started
+$loop = [1, 2, 3];
+for each $item in $loop { add $item * 10 to $loop; $loop[1] = "changed"; show $item; }
+show $loop;
+$loop2 = [1, 2, 3];
+$copy_of = $loop2;
+for each $item in $loop2 { remove 1 from $loop2; }
+show $loop2, $copy_of;
+$r = for each $v in $loop2 give [$v, $loop2];
+show $r;
+$words = ["a", "b"];
+$out = for each $w in $words give $w + length($words);
+add "c" to $words;
+show $out, $words;
+
+# library functions give new values and leave their arguments alone
+$base = [3, 1, 2];
+$sorted = sort($base);
+$rev = reverse($base);
+$sh = shuffle($base);
+$uq = unique([1, 1, 2]);
+add 0 to $sorted;
+add 0 to $rev;
+show $base, $sorted, $rev, length($sh), $uq;
+$txt = "hello";
+$up = uppercase($txt);
+$rv = reverse($txt);
+$txt += "!";
+show $txt, $up, $rv;
+$m1 = {a: 1};
+$m2 = merge($m1, {b: 2});
+$m2.a = "changed";
+show $m1, $m2;
+$ks = keys($m2);
+add "z" to $ks;
+show $ks, $m2;
+$ps = pairs($m1);
+$ps[1][2] = "pair changed";
+show $ps, $m1;
+$taken = take($base, 2);
+$taken[1] = "t";
+show $taken, $base;
+
+# values stored in other values
+$inner = [1];
+$outer = {a: $inner; b: $inner;};
+$outer.a[1] = "a only";
+add 2 to $inner;
+show $inner, $outer;
+$big = [];
+for each $i from 1 to 50 { add [$i] to $big; }
+$big2 = $big;
+for each $i from 1 to 50 where $i % 2 == 0 { $big2[$i][1] = "even"; }
+show $big[2], $big2[2], $big[3], $big2[3], length($big), length($big2);
+$tasked = [1, 2];
+function gen $xs { for each $x in $xs { yield $x; } add "end" to $xs; return $xs; }
+$tk = new_task("gen", $tasked);
+show resume($tk), resume($tk), resume($tk), $tasked;

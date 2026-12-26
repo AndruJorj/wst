@@ -1,0 +1,545 @@
+@@ home | About wst | start | 0.0.1
+SUM: wst ("waste") is a programming language whose programs are plain text files ending in `.wst`.
+DES: The `wst` program reads a `.wst` file and runs it. It also provides an interactive prompt.
+DES: Variables start with `$`. Every statement ends with a semicolon. Lists start at position 1.
+SEE: build-script run-program repl file-extension syntax-statement syntax-variable
+
+@@ build-requirements | Build requirements | start | 0.0.1
+SUM: What is needed to compile the wst interpreter.
+DES: A C++17 compiler (g++, clang++ or compatible) and the threading library of the operating system.
+DES: The source files are in the `src/` directory: `value.cpp`, `lexer.cpp`, `parser.cpp`, `interpreter.cpp`, `builtins.cpp`, `terminal.cpp`, `gui.cpp` and `main.cpp`.
+NOTE: Threads are used by [[fn-new_task]]. The build scripts pass `-pthread` to the compiler.
+SEE: build-script build-make build-cmake source-overview
+
+@@ build-script | Build with build.sh | start | 0.0.1
+SUM: Compiles wst on Linux and macOS with the `build.sh` script.
+SYN: ./build.sh
+SYN: bash build.sh
+DES: The script looks for `g++`, `clang++` or `c++` (or the compiler named in the `CXX` variable) and writes the program `wst` in the current directory.
+DES: If the file has no execute permission, run it as `bash build.sh`.
+NOTE: Compiler options used: `-std=c++17 -O2 -Wall -pthread -Isrc`.
+SEE: build-install build-test build-make build-cmake build-requirements
+
+@@ build-install | build.sh install | start | 0.0.1
+SUM: Builds wst and copies the program to `~/.local/bin`.
+SYN: ./build.sh install
+DES: After copying, the script prints whether `~/.local/bin` is in `PATH`, and the line to add to the shell start-up file if it is not.
+SEE: build-script build-test
+
+@@ build-test | build.sh test | start | 0.0.1
+SUM: Builds wst and runs the test suite.
+SYN: ./build.sh test
+SYN: ./run_tests.sh
+DES: Each file `tests/NAME.wst` is run and its output is compared with `tests/NAME.out`. If `tests/NAME.in` exists, it is used as the typed input.
+DES: `./run_tests.sh --update` replaces the expected output files with the current output.
+SEE: build-script test-suite
+
+@@ build-make | Build with make | start | 0.0.1
+SUM: Compiles wst with the `Makefile`.
+SYN: make
+DES: The Makefile compiles all files in `src/` into the program `wst`. The compiler flags can be changed with the `CXXFLAGS` variable.
+SEE: build-script build-cmake
+
+@@ build-cmake | Build with CMake | start | 0.0.1
+SUM: Compiles wst with `CMakeLists.txt`.
+SYN: cmake -B build
+SYN: cmake --build build
+DES: The project name is `waste`, the program is named `wst`, and the C++ standard is 17. The default build type is Release.
+DES: The `Threads` package is required.
+SEE: build-script build-make
+
+@@ build-windows | Build on Windows | start | 0.0.1
+SUM: Compiles wst on Windows with `build.bat`.
+SYN: build.bat
+DES: `build.bat` uses `g++` if it is found, otherwise the Visual Studio compiler `cl`.
+NOTE: The terminal functions (for example [[fn-get_key]] and [[fn-put]]) are not available on Windows in version 0.0.5.
+SEE: build-script
+
+@@ run-program | Run a program | start | 0.0.1
+SUM: Runs a `.wst` file.
+SYN: wst program.wst
+DES: The whole file is checked for syntax errors first. If there is a syntax error, nothing is run.
+DES: After the last statement, if the program declared windows and none was opened, the first window is opened. See [[gui-auto-open]].
+EX: Running a program from the shell
+$ wst hello.wst
+Hello, World!
+NORUN:
+SEE: cmd-check cmd-e exit-codes file-extension repl
+
+@@ cmd-check | wst --check | start | 0.0.1
+SUM: Checks a program for syntax errors without running it.
+SYN: wst --check file.wst
+DES: Prints `OK: no syntax errors found.` and exits with status 0 when the file is valid. Otherwise prints the error and exits with status 1.
+EX: Checking a file
+$ wst --check hello.wst
+OK: no syntax errors found.
+NORUN:
+SEE: run-program exit-codes err-syntax
+
+@@ cmd-e | wst -e | start | 0.0.1
+SUM: Runs the code given on the command line.
+SYN: wst -e "code"
+DES: The text after `-e` is run as a program.
+EX: Running one statement
+$ wst -e "show 1 + 2;"
+3
+NORUN:
+SEE: run-program repl
+
+@@ cmd-version | wst --version | start | 0.0.1
+SUM: Prints the version of wst.
+SYN: wst --version
+SYN: wst -v
+EX: Printing the version
+$ wst --version
+waste 0.0.5
+NORUN:
+SEE: cmd-help version-history
+
+@@ cmd-help | wst --help | start | 0.0.1
+SUM: Prints the list of command-line options.
+SYN: wst --help
+SYN: wst -h
+EX: Printing the help
+$ wst --help
+waste 0.0.5 - the waste programming language
+
+Usage:
+  wst                    start the interactive prompt
+  wst program.wst        run a program
+  wst --check file.wst   check a program for syntax errors without running it
+  wst -e "show 1 + 2;"   run a snippet of code
+  wst --version          show the version
+  wst --help             show this help
+NORUN:
+SEE: cmd-version repl
+
+@@ repl | Interactive prompt (REPL) | start | 0.0.1
+SUM: Starts a prompt where wst code is typed and run one entry at a time.
+SYN: wst
+DES: The prompt is `wst> `. Variables and functions stay defined between entries.
+DES: Typing `quit` or `exit`, or ending the input, leaves the prompt and prints `Goodbye!`.
+EX: A short session
+$ wst
+waste 0.0.5 - the waste programming language (.wst)
+Type 'help' for help, 'quit' to leave.
+wst> $x = 5;
+wst> show $x * 2;
+10
+wst> quit
+
+Goodbye!
+NORUN:
+SEE: repl-expression repl-multiline repl-help
+
+@@ repl-expression | REPL: bare expressions | start | 0.0.1
+SUM: In the prompt, an entry that is only an expression prints its value.
+DES: If an entry is not valid as a statement, the prompt tries it again as `show entry;`.
+DES: If the entry does not end with `;`, `}` or `>`, a `;` is added.
+EX: Typing an expression
+wst> 2 + 3
+5
+NORUN:
+SEE: repl repl-multiline
+
+@@ repl-multiline | REPL: multi-line entries | start | 0.0.1
+SUM: In the prompt, an entry continues on the next line while brackets are open.
+DES: The prompt changes to `...> ` while any `{`, `[` or `(` has no closing partner.
+EX: A block over several lines
+wst> if 1 < 2 {
+...>     show "yes";
+...> }
+yes
+NORUN:
+SEE: repl repl-expression
+
+@@ repl-help | REPL: help | start | 0.0.1
+SUM: The command `help` prints a short guide in the prompt.
+EX: Typing help
+wst> help
+Type waste code and press Enter. A bare expression shows its value.
+  $x = 5;            make a variable
+  show $x * 2;       print something
+  2 + 3              quick calculation
+Blocks such as  if ... {  can span several lines; the prompt changes to ...>
+Type 'quit' to leave.
+NORUN:
+SEE: repl
+
+@@ exit-codes | Exit codes | start | 0.0.1
+SUM: The status number wst returns to the shell.
+PAR: 0 | number | The program finished normally.
+PAR: 1 | number | A syntax error, an uncaught error, a file that could not be opened, or input that ended while [[fn-ask]] was waiting.
+PAR: n | number | The number given to [[fn-quit]].
+SEE: fn-quit err-uncaught run-program
+
+@@ file-extension | File extension .wst | start | 0.0.1
+SUM: wst programs are saved in files ending in `.wst`.
+DES: The extension is a convention. `wst` runs any file name given to it.
+SEE: run-program shebang
+
+@@ shebang | Shebang line | start | 0.0.1
+SUM: A first line starting with `#!` is an ordinary comment.
+SYN: #!/usr/bin/wst
+DES: Because `#` starts a [[syntax-comment]], the line is ignored by wst and is used by the operating system to select the program that runs the file.
+SEE: syntax-comment run-program
+
+@@ syntax-statement | Statement | syntax | 0.0.1
+SUM: A statement is one command. Most statements end with a semicolon.
+SYN: show "text";
+SYN: $x = 1;
+DES: Statements run in order, from the top of the file to the bottom.
+DES: Statements that end with a block in braces (`if`, `while`, `function` and similar) do not need a semicolon after the closing brace.
+EX: Two statements
+$x = 4;
+show $x;
+SEE: syntax-semicolon syntax-block st-show st-assign
+
+@@ syntax-semicolon | Semicolon ; | syntax | 0.0.1
+SUM: Ends a statement.
+SYN: statement;
+DES: Every statement that is not a block statement must end with `;`.
+DES: The one exception is an assignment whose value is a dictionary literal ending in `}`. See [[syntax-dict-assign-semicolon]].
+ERR: The semicolon is missing
+show 1
+show 2;
+SEE: syntax-statement syntax-dict-assign-semicolon
+
+@@ syntax-dict-assign-semicolon | Optional semicolon after a dictionary | syntax | 0.0.1
+SUM: An assignment whose value ends with `}` may omit the final semicolon.
+DES: This applies when the last token of the assignment is the closing `}` of a [[lit-dictionary]].
+EX: No semicolon after the closing brace
+$p = {
+    name: "Alex";
+    age: 30;
+}
+show $p.name;
+SEE: lit-dictionary syntax-semicolon
+
+@@ syntax-comment | Comment # | syntax | 0.0.1
+SUM: Text from `#` to the end of the line is ignored.
+SYN: # comment text
+DES: A comment can be on its own line or after a statement.
+DES: A `#` inside a text value in double quotes is part of the text, not a comment.
+EX: A comment after a statement
+show 1; # this part is ignored
+EX: A hash sign inside text
+show "item #1";
+SEE: shebang syntax-whitespace
+
+@@ syntax-whitespace | Whitespace | syntax | 0.0.1
+SUM: Spaces, tabs and line breaks separate tokens and have no other meaning.
+DES: A statement can be written on one line or split over several lines. Indentation is not required.
+EX: A statement over three lines
+show
+    "a",
+    "b";
+SEE: syntax-statement syntax-comment
+
+@@ syntax-block | Block { } | syntax | 0.0.1
+SUM: Braces group statements that belong to a larger statement.
+SYN: { statement; statement; }
+DES: A block follows `if`, `else`, `unless`, `repeat`, `while`, `until`, `for each`, `function`, `try`, `catch`, `when` and `otherwise`.
+DES: An opening brace without a closing brace is an error that names the line of the opening brace.
+ERR: A block is never closed
+if true {
+    show 1;
+SEE: st-if st-while uf-define
+
+@@ syntax-variable | Variable $name | syntax | 0.0.1
+SUM: A name that holds a value. It always starts with `$`.
+SYN: $name
+DES: A variable is created by assigning to it. No declaration is needed.
+DES: Reading a variable that has no value is an error.
+EX: Creating and reading a variable
+$count = 10;
+show $count;
+ERR: Reading a variable that was never assigned
+show $missing;
+SEE: st-assign syntax-identifier syntax-case-sensitive uf-local-variables
+
+@@ syntax-identifier | Names | syntax | 0.0.1
+SUM: Rules for the characters in a variable, function or key name.
+DES: A name starts with a letter or `_`, followed by letters, digits or `_`.
+DES: The `$` of a variable is not part of the rule for letters and digits: it must be directly followed by a name.
+ERR: A $ without a name
+show $;
+SEE: syntax-variable syntax-case-sensitive
+
+@@ syntax-case-sensitive | Upper and lower case | syntax | 0.0.1
+SUM: Names and keywords are case-sensitive.
+DES: `$Total` and `$total` are two different variables. Keywords such as `show` and `if` are written in lower case.
+EX: Two variables that differ only by case
+$a = 1;
+$A = 2;
+show $a;
+show $A;
+SEE: syntax-variable
+
+@@ syntax-bom | UTF-8 byte order mark | syntax | 0.0.1
+SUM: A file may start with a UTF-8 byte order mark.
+DES: The three bytes are skipped when a program is run, checked, or loaded with [[st-use]].
+SEE: run-program st-use
+
+@@ syntax-line-endings | Line endings | syntax | 0.0.1
+SUM: Both `\n` and `\r\n` line endings are accepted.
+DES: A carriage return is treated as whitespace.
+SEE: syntax-whitespace
+
+@@ type-number | Type: number | types | 0.0.1
+SUM: A whole or decimal number.
+DES: Numbers are stored as double-precision floating-point values. The type name is `number`.
+DES: Whole numbers are shown without a decimal point. See [[number-display]].
+EX: Reading the type name
+show type_of(42);
+SEE: lit-number number-display fn-type_of fn-number
+
+@@ number-display | How numbers are shown | types | 0.0.1
+SUM: The rules [[st-show]] uses to turn a number into text.
+DES: A whole number below 1e15 in size is shown without a decimal point. Other numbers are shown with up to 15 significant digits.
+DES: Not-a-number is shown as `not-a-number`. Infinity is shown as `infinity` or `-infinity`.
+EX: A whole number written with a decimal point
+show 3.0;
+EX: A result with a fraction
+show 0.1 + 0.2;
+EX: A repeating fraction
+show 1 / 3;
+EX: A very large number
+show 100000000000000000000;
+SEE: type-number fn-fixed fn-round
+
+@@ type-text | Type: text | types | 0.0.1
+SUM: A sequence of characters. The type name returned by [[fn-type_of]] is `string`.
+DES: Text is written in double quotes. See [[lit-text]].
+DES: Text is stored as bytes. [[fn-length]] counts bytes, so a character outside basic ASCII counts as more than one.
+EX: Reading the type name
+show type_of("hi");
+EX: Length of text with a non-ASCII character
+show length("é");
+SEE: lit-text fn-type_of fn-length
+
+@@ type-boolean | Type: boolean | types | 0.0.1
+SUM: One of the two values `true` and `false`.
+DES: Conditions in `if`, `unless`, `while` and `until`, and the operands of `and`, `or` and `not`, must be booleans. Other types are not converted.
+EX: Reading the type name
+show type_of(true);
+SEE: lit-true lit-false condition-boolean op-and op-or op-not
+
+@@ condition-boolean | Conditions must be boolean | types | 0.0.1
+SUM: A condition that is not `true` or `false` is an error.
+DES: wst does not treat numbers, text or lists as true or false. Use a comparison to produce a boolean.
+ERR: A number used as a condition
+if 5 {
+    show "yes";
+}
+EX: A comparison used as a condition
+if 5 > 0 {
+    show "yes";
+}
+SEE: type-boolean st-if op-gt
+
+@@ type-list | Type: list | types | 0.0.1
+SUM: An ordered collection of values. Positions start at 1.
+DES: Items can be of any type, including other lists. A list is written in square brackets. See [[lit-list]].
+EX: Reading the type name
+show type_of([1, 2]);
+SEE: lit-list list-positions op-index-list fn-length
+
+@@ list-positions | List positions start at 1 | types | 0.0.1
+SUM: The first item of a list is at position 1 and the last is at position `length(list)`.
+DES: A position that is below 1 or above the length is an error. The one exception is assignment to the position just after the end, which appends the item. See [[op-index-assign]].
+EX: The first item
+$a = ["x", "y", "z"];
+show $a[1];
+ERR: Position 0
+$a = ["x", "y", "z"];
+show $a[0];
+SEE: type-list op-index-list op-index-assign
+
+@@ type-dictionary | Type: dictionary | types | 0.0.1
+SUM: A collection of values stored under text keys. The type name is `dictionary`.
+DES: Keys keep the order in which they were added. See [[dictionary-order]].
+EX: Reading the type name
+show type_of({ a: 1; });
+SEE: lit-dictionary dictionary-order dictionary-keys-text op-dot op-index-dict
+
+@@ dictionary-order | Dictionary key order | types | 0.0.1
+SUM: A dictionary keeps its keys in the order they were added.
+DES: [[fn-keys]], [[fn-values]], [[fn-pairs]] and `for each` over a dictionary all follow this order. Changing the value of an existing key does not move it.
+EX: Keys in order of insertion
+$d = { b: 1; a: 2; };
+$d.c = 3;
+show keys($d);
+SEE: type-dictionary fn-keys for-each-dictionary
+
+@@ dictionary-keys-text | Dictionary keys are text | types | 0.0.1
+SUM: A key is always text. A key given in another type is converted to text.
+EX: A number used as a key
+$d = {};
+$d[1] = "one";
+show keys($d);
+SEE: type-dictionary op-index-dict
+
+@@ type-nothing | Type: nothing | types | 0.0.1
+SUM: The value that means "no value". The type name is `nothing`.
+DES: A function that ends without `return` gives `nothing`. See [[lit-nothing]].
+EX: Reading the type name
+show type_of(nothing);
+SEE: lit-nothing uf-no-return
+
+@@ type-task | Type: task | types | 0.0.4
+SUM: A handle to a pausable function, created by [[fn-new_task]].
+DES: The type name is `task`. A task is shown as `<task N>`, where N is its number. Two handles to the same task are equal.
+EX: Reading the type name and the shown form
+function f { yield 1; }
+$t = new_task("f");
+show type_of($t);
+show $t;
+SEE: fn-new_task fn-resume task-states
+
+@@ value-copy | Values are copied on assignment | types | 0.0.1
+SUM: Assigning a value to a second variable makes an independent copy.
+DES: This applies to lists and dictionaries too. Changing the copy does not change the original.
+EX: Changing a copy
+$a = [1, 2];
+$b = $a;
+$b[1] = 99;
+show $a;
+show $b;
+SEE: st-assign type-list type-dictionary
+
+@@ lit-number | Number literal | literals | 0.0.1
+SUM: A number written directly in a program.
+SYN: 42
+SYN: 3.14
+DES: A literal is one or more digits, optionally followed by `.` and one or more digits. A literal has no sign; `-5` is the number 5 with [[op-negate]] applied.
+DES: Exponent notation (`1e3`), hexadecimal (`0x10`) and a leading `.` are not part of the syntax.
+EX: A whole and a decimal literal
+show 42;
+show 3.14;
+SEE: lit-number-px type-number limit-no-exponent op-negate
+
+@@ lit-number-px | Number with px suffix | literals | 0.0.1
+SUM: A number literal may end in `px`. The suffix is ignored.
+SYN: 300px
+DES: The suffix exists for [[gui-size-block]] properties such as `width: 400px;`. The value is the plain number.
+EX: The value of a px number
+show 300px;
+SEE: gui-size-block lit-number
+
+@@ lit-text | Text literal | literals | 0.0.1
+SUM: Text written between double quotes.
+SYN: "text"
+DES: Text may contain line breaks. The escape sequences are listed in the Literals and Escapes section.
+DES: Text without a closing quote is an error. Single quotes do not delimit text.
+EX: A text literal
+show "Hello";
+ERR: Missing closing quote
+show "Hello;
+SEE: esc-newline esc-tab esc-quote esc-backslash esc-unknown text-multiline type-text
+
+@@ text-multiline | Text over several lines | literals | 0.0.1
+SUM: A text literal may continue over several lines. The line breaks are part of the text.
+EX: A line break inside text
+show "line one
+line two";
+SEE: lit-text esc-newline
+
+@@ esc-newline | Escape \n | literals | 0.0.1
+SUM: Inside text, `\n` is a line break.
+SYN: "first\nsecond"
+EX: A line break
+show "first\nsecond";
+SEE: lit-text esc-tab
+
+@@ esc-tab | Escape \t | literals | 0.0.1
+SUM: Inside text, `\t` is a tab character.
+SYN: "a\tb"
+EX: A tab
+show "a\tb";
+SEE: lit-text esc-newline
+
+@@ esc-quote | Escape \" | literals | 0.0.1
+SUM: Inside text, `\"` is a double quote character.
+SYN: "say \"hi\""
+EX: A quote inside text
+show "say \"hi\"";
+SEE: lit-text esc-backslash
+
+@@ esc-backslash | Escape \\ | literals | 0.0.1
+SUM: Inside text, `\\` is one backslash.
+SYN: "C:\\files"
+EX: A backslash
+show "C:\\files";
+SEE: lit-text esc-unknown
+
+@@ esc-unknown | Other backslash sequences | literals | 0.0.1
+SUM: A backslash followed by any other character is kept unchanged, as the backslash and that character.
+EX: An unknown escape
+show "a\qb";
+NOTE: `\{` and `\}` are meaningful only in text marked with [[ex-fill]].
+SEE: lit-text esc-backslash ex-fill-escaped-braces
+
+@@ lit-true | true | literals | 0.0.1
+SUM: The boolean value true.
+EX: Showing true
+show true;
+SEE: type-boolean lit-false
+
+@@ lit-false | false | literals | 0.0.1
+SUM: The boolean value false.
+EX: Showing false
+show false;
+SEE: type-boolean lit-true
+
+@@ lit-nothing | nothing | literals | 0.0.1
+SUM: The value that means "no value".
+EX: Showing nothing
+show nothing;
+SEE: type-nothing fn-is_empty
+
+@@ lit-list | List literal | literals | 0.0.1
+SUM: Values separated by commas between square brackets.
+SYN: [value, value, ...]
+SYN: []
+DES: The items are evaluated in order. A trailing comma before `]` is accepted. `[]` is an empty list.
+EX: A list literal
+show [1, "two", 3];
+EX: An empty list
+show [];
+EX: A trailing comma
+show [1, 2,];
+SEE: type-list list-positions
+
+@@ lit-dictionary | Dictionary literal | literals | 0.0.1
+SUM: Key and value pairs between braces.
+SYN: { key: value; key: value; }
+DES: A key is a name or a text literal. Each pair is followed by `;` or `,`. The final separator is optional.
+DES: If the same key appears twice, the later value replaces the earlier one.
+EX: A dictionary literal
+show { name: "Alex"; age: 30; };
+EX: A text key
+show { "first name": "Alex"; };
+EX: A repeated key
+show { a: 1; a: 2; };
+SEE: type-dictionary syntax-dict-assign-semicolon op-dot
+
+@@ cmd-missing-file | wst with a file that does not exist | start | 0.0.1
+SUM: If the file given to `wst` cannot be opened, an error is printed and the exit status is 1.
+EX: Running a missing file
+$ wst nothing.wst
+Error: could not open the file "nothing.wst".
+NORUN:
+SEE: run-program exit-codes
+
+@@ doc-conventions | How these pages are laid out | start | 0.0.1
+SUM: The sections that a documentation page can have, and what they mean.
+PAR: Syntax | section | How the feature is written. Words in `monospace` are written exactly as shown. Names such as `list`, `text` and `condition` stand for any value or expression of that kind.
+PAR: Parameters | section | The arguments of a function: name, type and meaning. An argument marked Optional may be left out.
+PAR: Returns | section | The type of value a function or expression gives.
+PAR: Description | section | What the feature does.
+PAR: Examples | section | Complete, runnable code. The output shown is the real output of the example, produced by wst 0.0.5.
+PAR: Errors | section | Code that raises an error, and the exact message wst prints.
+PAR: See also | section | Related pages.
+DES: Every page describes one feature. "Since version" tells in which version of wst the feature was added.
+SEE: home version-history

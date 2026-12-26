@@ -1,0 +1,79 @@
+# undo last transaction
+$a = 1;
+$items = ["x"];
+try { undo last transaction; } catch { show "caught:", $error; }
+transaction { $a = 2; add "y" to $items; $b = "new"; }
+transaction { $a += 10; $items[1] = "changed"; }
+show $a, $items, $b;
+undo last transaction;
+show $a, $items, $b;
+undo last transaction;
+show $a, $items;
+try { show $b; } catch { show "caught:", $error; }
+try { undo last transaction; } catch { show "caught:", $error; }
+
+# a transaction that changed nothing can be undone too (and then older ones stay)
+transaction { $a = 5; }
+transaction { }
+undo last transaction;
+show $a;
+undo last transaction;
+show $a;
+
+# changes made after a transaction do not stop the variables from going back
+transaction { $a = 100; }
+$a = 200;
+undo last transaction;
+show $a;
+
+# only the outermost transaction can be undone, and all of it at once
+transaction { $a = 1; transaction { $a = 2; $items = ["inner"]; } $a += 1; }
+show $a, $items;
+undo last transaction;
+show $a, $items;
+
+# undo cannot be used inside a transaction, and a failed transaction leaves nothing to undo
+try { transaction { undo last transaction; } } catch { show "caught:", $error; }
+transaction { $a = 77; }
+try { transaction { $a = "x"; throw "fail"; } } catch { show "caught:", $error; }
+show $a;
+undo last transaction;
+show $a;
+try { undo last transaction; } catch { show "caught:", $error; }
+
+# only the last 20 transactions are remembered
+$n = 0;
+for each $i in range(1, 25) { transaction { $n += 1; } }
+$undone = 0;
+try { while true { undo last transaction; $undone += 1; } } catch { show "caught:", $error; }
+show $n, $undone;
+
+# watchers see the values go back
+$score = 0;
+when $score changes { show "score", $old, "->", $new; }
+transaction { $score = 10; $score = 20; }
+undo last transaction;
+try { transaction { $score = 5; throw "fail"; } } catch { show "caught:", $error; }
+transaction { $score = 7; abort transaction; }
+show $score;
+
+# a 'when' block that fails while a transaction is being put back does not hide the real error
+$gauge = 0;
+when $gauge changes { if $new == 0 { throw "handler dislikes zero"; } }
+try { transaction { $gauge = 4; throw "the real error"; } } catch { show "caught:", $error; }
+show $gauge;
+try { $gauge = 5; $gauge = 0; } catch { show "caught:", $error; }
+show $gauge;
+stop watching $gauge;
+
+# not allowed inside a transaction: yield and running other programs
+function gen { transaction { yield 1; } }
+$t = new_task("gen");
+try { resume($t); } catch { show "caught:", $error; }
+function ok_gen { yield 1; yield 2; }
+$t2 = new_task("ok_gen");
+transaction { show resume($t2); }
+show resume($t2);
+try { transaction { $a = "never"; run("echo hello"); } } catch { show "caught:", $error; }
+try { transaction { run_live("echo hello"); } } catch { show "caught:", $error; }
+show $a;

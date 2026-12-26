@@ -1,0 +1,115 @@
+# transaction { ... } keeps everything it changed when it finishes, and puts everything back when it fails.
+$count = 0;
+$list = [1, 2];
+$d = {a: 1;};
+transaction {
+    $count += 5;
+    add 3 to $list;
+    $d.a = 99;
+    $fresh = "made inside";
+}
+show $count, $list, $d, $fresh;
+
+# an error puts everything back, then the error goes on its way
+try {
+    transaction {
+        $count = 100;
+        add 4 to $list;
+        $d.b = 2;
+        $other = "created";
+        swap $count, $d.a;
+        for each $i in [1, 2, 3] { $last = $i; }
+        throw "something went wrong";
+    }
+} catch { show "caught:", $error; }
+show $count, $list, $d;
+try { show $other; } catch { show "caught:", $error; }
+try { show $last; } catch { show "caught:", $error; }
+try { show $i; } catch { show "caught:", $error; }
+
+# any error does it: a failing calculation, a failing function, a failing library call
+function broken { $count = "changed by broken"; return 1 / 0; }
+try { transaction { $count = 1; broken(); } } catch { show "caught:", $error; }
+try { transaction { $count = 2; $oops = length(5); } } catch { show "caught:", $error; }
+show $count;
+
+# changing a value that is shared with another variable
+$shared = [1, 2, 3];
+$alias = $shared;
+try { transaction { add 4 to $shared; $alias[1] = "alias"; throw "stop"; } } catch { show "caught:", $error; }
+show $shared, $alias;
+
+# 'abort transaction;' puts everything back and carries on after the block
+transaction {
+    $count = 1000;
+    add 5 to $list;
+    abort transaction;
+    show "not reached";
+}
+show "after the abort", $count, $list;
+function maybe_abort $flag { if $flag { abort transaction; } return "kept"; }
+transaction { $count = 7; show maybe_abort(false); }
+show $count;
+transaction { $count = 8; maybe_abort(true); show "not reached"; }
+show $count;
+try { abort transaction; } catch { show "caught:", $error; }
+
+# a caught error inside the block is not a failure
+transaction {
+    $count = 10;
+    try { throw "handled"; } catch { show "handled:", $error; }
+    $count += 1;
+}
+show $count;
+
+# leaving the block with return, stop or skip keeps the changes
+function early { transaction { $count += 9; return "returned"; } return "not reached"; }
+show early(), $count;
+for each $n in [1, 2, 3] {
+    transaction { $count = $count + $n; if $n == 2 { stop; } }
+}
+show $count;
+for each $n in [1, 2] { transaction { $count += 100; skip; $count = "not reached"; } }
+show $count;
+
+# transactions inside transactions
+transaction {
+    $count = 1;
+    transaction { $count = 2; add "inner" to $list; }
+    $count += 10;
+}
+show $count, $list;
+try {
+    transaction {
+        $count = 50;
+        transaction { $count += 1; add "inner2" to $list; }
+        show "inner done", $count;
+        throw "outer fails";
+    }
+} catch { show "caught:", $error; }
+show $count, $list;
+transaction {
+    $count = 60;
+    try { transaction { $count = 61; throw "inner fails"; } } catch { show "caught:", $error; }
+    show "outer sees", $count;
+    $count += 1;
+}
+show $count;
+transaction {
+    $count = 70;
+    transaction { $count = 71; abort transaction; }
+    show "outer continues", $count;
+}
+show $count;
+
+# the variables of the function that opened the transaction are put back too; its callee's are not its business
+function local_work {
+    $mine = "start";
+    try { transaction { $mine = "changed"; $count = -1; $made = "new"; throw "fail"; } } catch { show "caught:", $error; }
+    try { show $made; } catch { show "caught:", $error; }
+    return $mine;
+}
+show local_work(), $count;
+function callee { $private = "callee only"; $count += 1000; return $private; }
+try { transaction { show callee(); throw "fail"; } } catch { show "caught:", $error; }
+show $count;

@@ -1,0 +1,913 @@
+@@ kw-times | times | kw | 0.0.1
+SUM: The word that follows the count in a `repeat` statement.
+SYN: repeat count times { ... }
+SEE: st-repeat
+
+@@ kw-each | each | kw | 0.0.1
+SUM: The word that follows `for` in a loop or a list-building expression.
+SYN: for each $item in list { ... }
+SEE: st-for-each-list ex-comprehension
+
+@@ kw-in | in | kw | 0.0.1
+SUM: Separates the loop variable from the collection in `for each`.
+SYN: for each $item in collection { ... }
+SEE: st-for-each-list ex-comprehension
+
+@@ kw-from | from | kw | 0.0.1
+SUM: Introduces the start of a counting loop, and separates the position in `remove`.
+SYN: for each $i from start to end { ... }
+SYN: remove position from $list;
+SEE: for-each-counting st-remove-list
+
+@@ kw-to | to | kw | 0.0.1
+SUM: Introduces the end of a counting loop, and the target of `add`, `write` and `append`.
+SYN: for each $i from start to end { ... }
+SYN: add value to $list;
+SYN: write value to file path;
+SEE: for-each-counting st-add st-write st-append
+
+@@ kw-by | by | kw | 0.0.2
+SUM: Gives the step of a counting loop, or the amount of `increase` and `decrease`.
+SYN: for each $i from a to b by step { ... }
+SYN: increase $x by amount;
+SEE: for-each-counting-by st-increase st-decrease
+
+@@ kw-where | where | kw | 0.0.4
+SUM: Adds a test to `for each`, so only items that pass the test are used.
+SYN: for each $item in list where condition { ... }
+SYN: for each $item in list where condition give value
+SEE: for-each-where ex-comprehension-where
+
+@@ kw-give | give | kw | 0.0.4
+SUM: Gives the value that a list-building `for each` produces for every item.
+SYN: for each $item in list give value
+SEE: ex-comprehension
+
+@@ kw-then | then | kw | 0.0.2
+SUM: Separates the condition from the first value in a conditional expression.
+SYN: if condition then value else value
+SEE: ex-conditional
+
+@@ kw-when | when | kw | 0.0.2
+SUM: Starts one alternative inside a `choose` statement.
+SYN: when value, value { ... }
+SEE: st-choose kw-otherwise
+
+@@ kw-otherwise | otherwise | kw | 0.0.2
+SUM: Starts the block of a `choose` statement that runs when no `when` matched.
+SYN: otherwise { ... }
+DES: A `choose` statement can have only one `otherwise`.
+SEE: st-choose kw-when
+
+@@ kw-into | into | kw | 0.0.2
+SUM: Names the list in an `insert` statement.
+SYN: insert value into $list at position;
+SEE: st-insert kw-at
+
+@@ kw-at | at | kw | 0.0.2
+SUM: Gives the position in an `insert` statement.
+SYN: insert value into $list at position;
+SEE: st-insert kw-into
+
+@@ kw-file | file | kw | 0.0.1
+SUM: The word between `to` and the path in `write` and `append`, and after `read` in an expression.
+SYN: write value to file path;
+SYN: read file path
+SEE: st-write st-append ex-read-file
+
+@@ kw-window | window | kw | 0.0.1
+SUM: The word used in `open window`, `close window` and in the `<window>` tag.
+SEE: st-open-window st-close-window gui-window-tag
+
+@@ ex-conditional | if ... then ... else (value) | expr | 0.0.2
+SUM: An expression that gives one of two values depending on a condition.
+SYN: if condition then value else value
+RET: the chosen value
+DES: The condition must be a boolean. This is an expression, so it can be used anywhere a value can. The statement form is [[st-if]].
+EX: Choosing a text value
+$age = 20;
+show if $age >= 18 then "adult" else "minor";
+ERR: A condition that is not a boolean
+show if 1 then "a" else "b";
+SEE: ex-conditional-lazy ex-conditional-chain kw-then st-if
+
+@@ ex-conditional-lazy | Only the chosen value is evaluated | expr | 0.0.2
+SUM: In `if ... then ... else`, the value that is not chosen is never evaluated.
+EX: The unused branch would raise an error
+show if true then "safe" else 1 / 0;
+SEE: ex-conditional
+
+@@ ex-conditional-chain | Chained conditional values | expr | 0.0.2
+SUM: The `else` value can itself be a conditional expression.
+EX: Three possible values
+$n = 15;
+show if $n < 10 then "small" else if $n < 20 then "medium" else "large";
+SEE: ex-conditional
+
+@@ ex-comprehension | for each ... give (list from a list) | expr | 0.0.4
+SUM: An expression that builds a new list by computing one value for every item of a list.
+SYN: for each $item in list give value
+RET: list
+EX: Multiplying every item
+show for each $n in [1, 2, 3] give $n * 10;
+SEE: ex-comprehension-where ex-comprehension-where-give ex-comprehension-counting ex-comprehension-variable fn-map
+
+@@ ex-comprehension-where | for each ... where (filter a list) | expr | 0.0.4
+SUM: An expression that builds a new list from the items that pass a test.
+SYN: for each $item in list where condition
+RET: list
+DES: Without `give`, the items themselves are kept.
+EX: Keeping the even numbers
+show for each $n in [1, 2, 3, 4, 5, 6] where $n % 2 == 0;
+SEE: ex-comprehension ex-comprehension-where-give fn-filter
+
+@@ ex-comprehension-where-give | for each ... where ... give | expr | 0.0.4
+SUM: Filters a list and computes a value for each item that passes.
+SYN: for each $item in list where condition give value
+RET: list
+DES: `where` must come before `give`.
+EX: Squares of the numbers above 2
+show for each $n in [1, 2, 3, 4] where $n > 2 give $n ^ 2;
+SEE: ex-comprehension ex-comprehension-where
+
+@@ ex-comprehension-counting | for each from ... to ... give | expr | 0.0.4
+SUM: Builds a list from a counting range.
+SYN: for each $i from start to end give value
+SYN: for each $i from start to end by step give value
+RET: list
+EX: Odd numbers
+show for each $i from 1 to 9 by 2 give $i;
+SEE: for-each-counting ex-comprehension
+
+@@ ex-comprehension-text | for each over text (list) | expr | 0.0.4
+SUM: Builds a list from the characters of a text value.
+SYN: for each $ch in text give value
+EX: Upper-casing each character
+show for each $c in "abc" give uppercase($c);
+SEE: ex-comprehension for-each-text
+
+@@ ex-comprehension-dictionary | for each over a dictionary (list) | expr | 0.0.4
+SUM: Builds a list from the keys of a dictionary.
+SYN: for each $key in dictionary give value
+EX: Upper-casing each key
+$d = { a: 1; b: 2; };
+show for each $k in $d give uppercase($k);
+SEE: ex-comprehension for-each-dictionary
+
+@@ ex-comprehension-task | for each over a task (list) | expr | 0.0.4
+SUM: Builds a list from every value a task yields.
+SYN: for each $value in task give value
+EX: Doubling yielded values
+function two { yield 1; yield 2; }
+show for each $v in new_task("two") give $v * 2;
+SEE: ex-comprehension for-each-task fn-collect
+
+@@ ex-comprehension-variable | The loop variable of a list-building for each | expr | 0.0.4
+SUM: The variable is only borrowed. After the expression, it has the value it had before.
+EX: A variable with the same name
+$n = "keep me";
+$list = for each $n in [1, 2] give $n;
+show $n;
+show $list;
+SEE: ex-comprehension st-for-each-list
+
+@@ ex-fill | fill "text" | expr | 0.0.3
+SUM: Marks a text literal so that parts in braces are replaced by their values.
+SYN: fill "text {expression} text"
+RET: text
+DES: Plain text in double quotes is never changed. Only text directly after the word `fill` has its braces replaced.
+EX: A variable in text
+$name = "Ana";
+show fill "Hello, {$name}!";
+SEE: ex-fill-braces ex-fill-expression ex-fill-plain-text ex-fill-escaped-braces ex-fill-quotes
+
+@@ ex-fill-braces | Braces in filled text | expr | 0.0.3
+SUM: `{` and `}` in filled text enclose an expression. It is replaced by its value as text.
+SYN: fill "{expression}"
+DES: The value is converted to text in the way [[st-show]] shows it. Spaces inside the braces are allowed.
+EX: Spaces inside braces
+$n = 5;
+show fill "n is { $n }";
+ERR: A brace that is never closed
+show fill "a {$x";
+ERR: A closing brace without an opening brace
+show fill "a } b";
+ERR: Empty braces
+show fill "a {} b";
+SEE: ex-fill ex-fill-expression ex-fill-escaped-braces
+
+@@ ex-fill-expression | Expressions in filled text | expr | 0.0.3
+SUM: Any single expression may be placed between braces.
+EX: Arithmetic
+$price = 19.5;
+show fill "Total: {$price * 3}";
+EX: A function call
+$items = ["a", "b"];
+show fill "Items: {length($items)}";
+EX: A dictionary key
+$p = { city: "Oslo"; };
+show fill "City: {$p.city}";
+EX: A conditional value
+$n = 3;
+show fill "{if $n > 2 then \"many\" else \"few\"}";
+ERR: A runtime error inside braces
+show fill "x {$nothing_here}";
+SEE: ex-fill-braces ex-fill-quotes
+
+@@ ex-fill-quotes | Quotes inside filled text | expr | 0.0.3
+SUM: A double quote inside braces is written `\"`.
+DES: The text is an ordinary text literal, so a plain `"` would end it.
+EX: A text value inside braces
+show fill "Upper: { uppercase(\"abc\") }";
+SEE: ex-fill-expression esc-quote
+
+@@ ex-fill-escaped-braces | Literal braces in filled text | expr | 0.0.3
+SUM: `\{` and `\}` give a brace character in filled text.
+EX: Showing braces
+show fill "Use \{ and \} for braces";
+SEE: ex-fill-braces esc-unknown
+
+@@ ex-fill-plain-text | Plain text is not changed | expr | 0.0.3
+SUM: Braces in text without the word `fill` are ordinary characters.
+EX: Braces in plain text
+$name = "Ana";
+show "Hello, {$name}!";
+SEE: ex-fill lit-text
+
+@@ ex-read-file | read file | expr | 0.0.1
+SUM: Gives the contents of a file as text.
+SYN: read file path
+RET: text
+DES: The path must be text. The path expression ends at the first operator weaker than `+`, so `read file "a" + ".txt"` reads `a.txt`.
+EX: Reading a file
+write "line one\nline two" to file "a.txt";
+show read file "a.txt";
+EX: The path ends at the first operator weaker than +
+write "x" to file "a.txt";
+show read file "a" + ".txt";
+ERR: A file that does not exist
+show read file "missing.txt";
+ERR: A path that is not text
+show read file 5;
+SEE: st-write fn-read_lines file-paths kw-file
+
+@@ ex-call | Function call | expr | 0.0.1
+SUM: Runs a function and gives its result.
+SYN: name(argument, argument, ...)
+RET: the value returned by the function
+DES: Parentheses are required when a call is used inside an expression. This applies to built-in functions and to functions defined with [[uf-define]].
+EX: Calling a function in an expression
+show length("hello") + 1;
+ERR: A function that does not exist
+show nope(1);
+SEE: uf-call-parens uf-call-command st-call
+
+@@ ex-yield | yield (expression) | expr | 0.0.4
+SUM: Inside an expression, `yield` needs no parentheses and gives the value sent by `resume`.
+SYN: $received = yield value;
+SYN: $received = yield;
+RET: the value given to [[fn-resume]], or `nothing`
+EX: Receiving a value
+function echo { $got = yield "ready"; show "got", $got; }
+$t = new_task("echo");
+resume($t);
+resume($t, 42);
+SEE: fn-yield fn-resume type-task
+
+@@ uf-define | function (define) | func | 0.0.1
+SUM: Defines a function that can be called by name.
+SYN: function name $parameter, $parameter {
+SYN:     statements
+SYN: }
+DES: A function can be defined anywhere at the top level of a program, before or after the lines that call it.
+EX: A function with one parameter
+function greet $name {
+    show "Hello, " + $name;
+}
+greet("Alex");
+SEE: uf-parameters uf-default-parameters uf-parens-in-definition uf-forward-use st-return
+
+@@ uf-parameters | Function parameters | func | 0.0.1
+SUM: Variables that receive the arguments of a call.
+DES: Parameters are written after the function name, separated by commas. Each is a local variable holding a copy of its argument.
+EX: Two parameters
+function add $a, $b { return $a + $b; }
+show add(2, 3);
+ERR: The wrong number of arguments
+function add $a, $b { return $a + $b; }
+show add(1);
+SEE: uf-define uf-default-parameters uf-arguments-copied
+
+@@ uf-arguments-copied | Arguments are copied | func | 0.0.1
+SUM: Changing a parameter inside a function does not change the caller's variable.
+EX: Changing a parameter
+function change $list { $list[1] = "changed"; }
+$a = ["original"];
+change($a);
+show $a;
+SEE: value-copy uf-parameters
+
+@@ uf-default-parameters | Default parameter values | func | 0.0.2
+SUM: A parameter can have a default value, used when the call leaves the argument out.
+SYN: function name $a, $b = value { ... }
+DES: Parameters with defaults must come after parameters without. A default can use the parameters before it.
+EX: A default value
+function greet $name, $greeting = "Hello" {
+    return $greeting + ", " + $name;
+}
+show greet("Ann");
+show greet("Bo", "Hi");
+ERR: A required parameter after a default
+function f $a = 1, $b { return 1; }
+EX: A default that uses an earlier parameter
+function box $w, $h = $w { return $w * $h; }
+show box(4);
+SEE: uf-parameters uf-define
+
+@@ uf-parens-in-definition | Parentheses around parameters | func | 0.0.1
+SUM: The parameters of a function may be written inside parentheses.
+SYN: function name($a, $b) { ... }
+EX: Parameters in parentheses
+function add($a, $b) { return $a + $b; }
+show add(1, 2);
+SEE: uf-define
+
+@@ uf-call-parens | Call with parentheses | func | 0.0.1
+SUM: Calls a function with the arguments inside parentheses.
+SYN: name(argument, argument)
+DES: Required inside expressions. Allowed for statements.
+EX: A call with two arguments
+function add($a, $b) { return $a + $b; }
+show add(1, 2);
+SEE: uf-call-command ex-call
+
+@@ uf-call-command | Call without parentheses | func | 0.0.1
+SUM: A statement that calls a function, written with the arguments after the name.
+SYN: name argument, argument;
+SYN: name;
+DES: This form is only valid as a statement. In an expression, use parentheses.
+EX: A call with an argument
+function greet $name { show "Hello, " + $name; }
+greet "Alex";
+EX: A call with no arguments
+function hello { show "Hello"; }
+hello;
+SEE: uf-call-parens st-call
+
+@@ uf-return-value | Function result | func | 0.0.1
+SUM: The value after `return` is the result of the call.
+EX: Using a result
+function square $x { return $x * $x; }
+$y = square(5);
+show $y;
+SEE: st-return uf-no-return
+
+@@ uf-no-return | Function with no return | func | 0.0.1
+SUM: A function that ends without `return` gives `nothing`.
+EX: The result of a function with no return
+function f { $x = 1; }
+show f();
+SEE: st-return type-nothing
+
+@@ uf-local-variables | Local variables | func | 0.0.1
+SUM: A variable assigned inside a function exists only during that call.
+DES: A function can read global variables. Assigning to a name inside a function creates a local variable, even if a global variable has the same name.
+EX: The global variable is unchanged
+$x = "global";
+function f { $x = "local"; }
+f();
+show $x;
+SEE: uf-global-variables st-global
+
+@@ uf-global-variables | Global variables | func | 0.0.1
+SUM: A function can read any global variable, and change one if it declares it with `global`.
+EX: Reading a global variable
+$limit = 10;
+function show_limit { show $limit; }
+show_limit();
+SEE: st-global uf-local-variables
+
+@@ uf-recursion | Recursion | func | 0.0.1
+SUM: A function can call itself.
+EX: A factorial
+function fact $n {
+    if $n <= 1 { return 1; }
+    return $n * fact($n - 1);
+}
+show fact(5);
+SEE: uf-depth-limit
+
+@@ uf-depth-limit | Function nesting limit | func | 0.0.1
+SUM: Functions may be nested at most 1000 levels deep.
+DES: Inside a task the limit is 200 levels. See [[task-depth-limit]].
+ERR: A function that calls itself forever
+function f { return f(); }
+f();
+SEE: uf-recursion task-depth-limit
+
+@@ uf-forward-use | Calling a function before its definition | func | 0.0.1
+SUM: A function can be called on a line above the line that defines it.
+EX: Call first, define later
+show twice(4);
+function twice $x { return $x * 2; }
+SEE: uf-define
+
+@@ uf-redefinition | Defining a function twice | func | 0.0.1
+SUM: If two functions have the same name, the later definition is used.
+EX: Two definitions
+function f { return 1; }
+function f { return 2; }
+show f();
+SEE: uf-define
+
+@@ uf-name-builtin | Names of built-in functions | func | 0.0.1
+SUM: A function cannot be given the name of a built-in function that existed in version 0.0.1.
+DES: Built-in functions added in later versions can be redefined. See [[uf-shadow-builtin]].
+ERR: Redefining round
+function round $x { return 1; }
+SEE: uf-shadow-builtin
+
+@@ uf-shadow-builtin | Redefining newer built-in functions | func | 0.0.2
+SUM: A program may define a function with the name of a built-in added in version 0.0.2 or later. The program's function is used.
+DES: This keeps programs written before a built-in existed working.
+EX: Defining first
+function first $l { return "mine"; }
+show first([1, 2]);
+SEE: uf-name-builtin
+
+@@ uf-new-statement-words | Functions named like newer statement words | func | 0.0.2
+SUM: If a program defines a function named `unless`, `until`, `choose`, `increase`, `decrease`, `insert` or `use`, that word is not treated as a statement keyword in that program.
+EX: A function named increase
+function increase $x { show "called", $x; }
+increase 5;
+SEE: st-unless st-until st-choose st-increase st-decrease st-insert st-use
+
+@@ gui-window-tag | <window> | gui | 0.0.1
+SUM: Declares a window.
+SYN: <window name>
+SYN:     ...
+SYN: </window>
+DES: A window contains `size { }`, `title { }` and `body { }` blocks, each optional. Windows are registered before the program runs, so a window can be opened above its declaration.
+EX: A window with one text line
+<window main>
+    body {
+        <text>
+            Hello
+        </text>
+    }
+</window>
+IN: q
+ERR: Something else inside a window
+<window main>
+    colour { red }
+</window>
+SEE: gui-window-name-attribute gui-size-block gui-title-block gui-body-block gui-auto-open gui-drawing
+
+@@ gui-window-name-attribute | Window name attribute | gui | 0.0.1
+SUM: The window name may be written as `name="..."`.
+SYN: <window name="main">
+EX: A named window
+<window name="main">
+    body {
+        <text>
+            Hi
+        </text>
+    }
+</window>
+IN: q
+SEE: gui-window-tag
+
+@@ gui-size-block | size { } | gui | 0.0.1
+SUM: Block of window size properties.
+SYN: size {
+SYN:     width: 400px;
+SYN:     height: 300px;
+SYN: }
+DES: Each property is `name: expression;`.
+SEE: gui-prop-width gui-prop-height lit-number-px
+
+@@ gui-prop-width | width | gui | 0.0.1
+SUM: Sets how wide the window is drawn.
+SYN: width: number;
+DES: The width in characters is the number divided by 8, kept between 30 and 76. Without `width`, a window is 50 characters wide.
+EX: A window of width 240
+<window main>
+    size { width: 240px; }
+    body {
+        <text>
+            Narrow
+        </text>
+    }
+</window>
+IN: q
+SEE: gui-size-block gui-prop-height gui-drawing
+
+@@ gui-prop-height | height | gui | 0.0.1
+SUM: A `height` property is accepted and not used.
+DES: Windows grow to fit their contents.
+SEE: gui-size-block gui-prop-width
+
+@@ gui-title-block | title { } | gui | 0.0.1
+SUM: Block that sets the title shown at the top of a window.
+SYN: title {
+SYN:     name: expression;
+SYN: }
+DES: The title is taken from the `name` property, or from `text` if there is no `name`. Without a title block, the window name is the title.
+EX: A title from a variable
+$app = "My App";
+<window main>
+    title { name: $app; }
+    body {
+        <text>
+            Body
+        </text>
+    }
+</window>
+IN: q
+SEE: gui-title-name gui-title-text gui-drawing
+
+@@ gui-title-name | title name | gui | 0.0.1
+SUM: Property of `title { }` that gives the title text.
+SYN: name: expression;
+SEE: gui-title-block gui-title-text
+
+@@ gui-title-text | title text | gui | 0.0.1
+SUM: Property of `title { }` used when there is no `name` property.
+SYN: text: expression;
+SEE: gui-title-block gui-title-name
+
+@@ gui-body-block | body { } | gui | 0.0.1
+SUM: Block that holds the elements of a window.
+SYN: body {
+SYN:     <text> ... </text>
+SYN:     <input ... > ... </input>
+SYN:     <button ... > ... </button>
+SYN: }
+DES: Elements are drawn in the order they are written. Only `<text>`, `<label>`, `<input>` and `<button>` are valid.
+ERR: An unknown tag
+<window main>
+    body {
+        <image>
+        </image>
+    }
+</window>
+SEE: tag-text tag-label tag-input tag-button
+
+@@ tag-text | <text> | gui | 0.0.1
+SUM: An element that shows a line of text.
+SYN: <text name="id"> content </text>
+DES: The content is plain words, or an expression. See [[gui-text-content-words]] and [[gui-text-content-expression]]. The optional `name` lets [[fn-set_text]] change it.
+EX: A text element
+<window main>
+    body {
+        <text>
+            Welcome
+        </text>
+    }
+</window>
+IN: q
+SEE: tag-label gui-text-content-words gui-text-content-expression fn-set_text
+
+@@ tag-label | <label> | gui | 0.0.1
+SUM: Another name for `<text>`.
+SYN: <label> content </label>
+EX: A label
+<window main>
+    body {
+        <label>
+            Name
+        </label>
+    }
+</window>
+IN: q
+SEE: tag-text
+
+@@ tag-button | <button> | gui | 0.0.1
+SUM: An element the user can press. It is shown with a number.
+SYN: <button name="id">
+SYN:     text: expression;
+SYN:     on_press: statement
+SYN: </button>
+DES: Typing the number of a button runs its `on_press` handler.
+EX: Pressing a button
+<window main>
+    body {
+        <button>
+            text: "Say hi";
+            on_press: show "hi";
+        </button>
+    }
+</window>
+IN: 1
+IN: q
+SEE: gui-handler-on-press gui-prop-text gui-drawing
+
+@@ tag-input | <input> | gui | 0.0.1
+SUM: An element where the user types text. It is shown with a number.
+SYN: <input name="id">
+SYN:     label: expression;
+SYN:     on_submit: statement
+SYN: </input>
+SYN: <input name="id" />
+DES: Typing the number of an input asks for text. The text is stored under the name of the input and can be read with [[fn-get_input]].
+EX: Typing into an input
+<window main>
+    body {
+        <input name="who">
+            label: "Name";
+            on_submit: show "Hello, " + get_input("who");
+        </input>
+    }
+</window>
+IN: 1
+IN: Sam
+IN: q
+SEE: gui-handler-on-submit gui-prop-label gui-prop-value gui-prop-placeholder gui-self-closing fn-get_input
+
+@@ gui-self-closing | Self-closing tag | gui | 0.0.1
+SUM: A tag with no content may be closed with `/>`.
+SYN: <input name="id" />
+EX: An input without content
+<window main>
+    body {
+        <input name="x" />
+    }
+</window>
+IN: q
+SEE: tag-input
+
+@@ gui-attr-name | name attribute | gui | 0.0.1
+SUM: Gives an element an identifier.
+SYN: <input name="id">
+DES: The name is used by [[fn-get_input]], [[fn-set_input]] and [[fn-set_text]]. Names should be unique in a program.
+SEE: fn-get_input fn-set_input fn-set_text
+
+@@ gui-prop-text | text property | gui | 0.0.1
+SUM: The caption of a button, or the text of a `<text>` element.
+SYN: text: expression;
+EX: A button caption
+<window main>
+    body {
+        <button>
+            text: "Go";
+        </button>
+    }
+</window>
+IN: q
+SEE: tag-button tag-text
+
+@@ gui-prop-label | label property | gui | 0.0.1
+SUM: The caption shown before the value of an input.
+SYN: label: expression;
+DES: If an input has no `label` and no `text`, its name is shown. If it has neither, the word `input` is shown.
+SEE: tag-input gui-prop-text
+
+@@ gui-prop-value | value property | gui | 0.0.1
+SUM: The starting text of an input.
+SYN: value: expression;
+EX: An input with a starting value
+<window main>
+    body {
+        <input name="city">
+            label: "City";
+            value: "Oslo";
+        </input>
+    }
+</window>
+IN: q
+SEE: tag-input gui-prop-placeholder
+
+@@ gui-prop-placeholder | placeholder property | gui | 0.0.1
+SUM: Text shown in brackets while an input is empty.
+SYN: placeholder: expression;
+EX: A placeholder
+<window main>
+    body {
+        <input name="city">
+            label: "City";
+            placeholder: "type here";
+        </input>
+    }
+</window>
+IN: q
+SEE: tag-input gui-prop-value
+
+@@ gui-text-content-words | Plain words as content | gui | 0.0.1
+SUM: Words written between the opening and closing tag are used as the text.
+DES: Line breaks and repeated spaces are collapsed into single spaces.
+DES: Content that begins with `word:` is read as a property, so put such text in quotes.
+EX: Words over two lines
+<window main>
+    body {
+        <text>
+            first part
+            second part
+        </text>
+    }
+</window>
+IN: q
+SEE: tag-text gui-text-content-expression
+
+@@ gui-text-content-expression | Expression as content | gui | 0.0.1
+SUM: Content that starts with a text literal or a variable is evaluated as an expression.
+EX: A variable as content
+$name = "Sam";
+<window main>
+    body {
+        <text>
+            "Hello, " + $name
+        </text>
+    }
+</window>
+IN: q
+SEE: tag-text gui-text-content-words
+
+@@ gui-handler-on-press | on_press | gui | 0.0.1
+SUM: The statement run when a button is pressed.
+SYN: on_press: statement
+SYN: on_press: { statements }
+SEE: tag-button gui-handler-block
+
+@@ gui-handler-on-submit | on_submit | gui | 0.0.1
+SUM: The statement run after the user types text into an input.
+SYN: on_submit: statement
+SYN: on_submit: { statements }
+SEE: tag-input gui-handler-block
+
+@@ gui-handler-block | Handler with several statements | gui | 0.0.1
+SUM: A handler is one statement, or several statements in braces.
+EX: Two statements
+$n = 0;
+<window main>
+    body {
+        <button>
+            text: "Count";
+            on_press: {
+                $n += 1;
+                show "n is", $n;
+            }
+        </button>
+    }
+</window>
+IN: 1
+IN: 1
+IN: q
+SEE: gui-handler-on-press gui-handler-on-submit
+
+@@ gui-handler-errors | Errors in a handler | gui | 0.0.1
+SUM: An error inside a handler is printed and the window keeps running.
+EX: A handler that fails
+<window main>
+    body {
+        <button>
+            text: "Fail";
+            on_press: show 1 / 0;
+        </button>
+    }
+</window>
+IN: 1
+IN: q
+SEE: tag-button
+
+@@ gui-auto-open | The first window opens by itself | gui | 0.0.1
+SUM: If a program declares windows and never opens one, the first declared window is opened when the program's statements have run.
+EX: No open window statement
+<window first>
+    body {
+        <text>
+            Opened automatically
+        </text>
+    }
+</window>
+IN: q
+SEE: st-open-window gui-quit
+
+@@ gui-quit | Leaving a window program | gui | 0.0.1
+SUM: Typing `q`, `quit` or `exit` at the window prompt ends the window program.
+DES: The program also ends when the last open window is closed or when the input ends.
+SEE: st-close-window gui-drawing
+
+@@ gui-drawing | How windows are drawn | gui | 0.0.1
+SUM: Windows are drawn in the terminal with plain characters, and used by typing numbers.
+DES: Each window is a box with its title on top. Buttons and inputs get numbers `[1]`, `[2]` and so on, counted from the top of the screen across all open windows.
+DES: The window prompt reads one line. A number runs that element. After each action the windows are drawn again.
+EX: A window with a button and an input
+<window main>
+    title { name: "Demo"; }
+    body {
+        <text>
+            Choose
+        </text>
+        <button>
+            text: "Go";
+        </button>
+        <input name="n">
+            label: "Name";
+        </input>
+    }
+</window>
+IN: q
+SEE: gui-window-tag gui-quit tag-button tag-input
+
+@@ task-states | Task states | tasks | 0.0.4
+SUM: The five states reported by [[fn-task_status]].
+PAR: ready | text | Created, not yet resumed.
+PAR: waiting | text | Paused at a `yield`.
+PAR: running | text | Currently running.
+PAR: finished | text | The function returned.
+PAR: failed | text | An error ended the task.
+EX: Status over the life of a task
+function f { yield 1; }
+$t = new_task("f");
+show task_status($t);
+resume($t);
+show task_status($t);
+resume($t);
+show task_status($t);
+SEE: fn-task_status fn-resume
+
+@@ task-send-value | Sending a value into a task | tasks | 0.0.4
+SUM: The second argument of `resume` becomes the result of the `yield` where the task is paused.
+EX: A running total
+function adder {
+    $sum = 0;
+    while true {
+        $got = yield $sum;
+        $sum += $got;
+    }
+}
+$t = new_task("adder");
+resume($t);
+resume($t, 5);
+show resume($t, 10);
+SEE: fn-resume ex-yield
+
+@@ task-return-value | The return value of a task | tasks | 0.0.4
+SUM: When the function of a task returns, the last `resume` gives the returned value.
+EX: Resuming until the function returns
+function f { yield 1; return "done"; }
+$t = new_task("f");
+show resume($t);
+show resume($t);
+show task_done($t);
+SEE: fn-resume fn-task_done
+
+@@ task-errors | Errors inside a task | tasks | 0.0.4
+SUM: An error inside a task is raised again in the code that called `resume`, and the task is marked failed.
+EX: Catching the error
+function f { yield 1; throw "failed inside"; }
+$t = new_task("f");
+resume($t);
+try { resume($t); } catch { show $error; }
+show task_status($t);
+SEE: task-states fn-resume st-try
+
+@@ task-resume-finished | Resuming a finished task | tasks | 0.0.4
+SUM: Resuming a task that has finished or failed is an error.
+ERR: Resuming twice past the end
+function f { return 1; }
+$t = new_task("f");
+resume($t);
+resume($t);
+SEE: fn-resume task-states
+
+@@ task-depth-limit | Function nesting limit inside a task | tasks | 0.0.4
+SUM: Inside a task, functions may be nested 200 levels deep.
+DES: The limit is lower than the 1000 of the main program because a task runs on a smaller stack. The error message still names 1000.
+ERR: Endless recursion inside a task
+function deep $n { return deep($n + 1); }
+resume(new_task("deep", 1));
+SEE: uf-depth-limit
+
+@@ task-exit-cleanup | Paused tasks at program end | tasks | 0.0.4
+SUM: Tasks that are still paused when the program ends are stopped. The program exits normally.
+EX: A task left paused
+function f { yield 1; yield 2; }
+$t = new_task("f");
+resume($t);
+show "program ends";
+SEE: task-states
+
+@@ task-one-at-a-time | Only one task runs at a time | tasks | 0.0.4
+SUM: Code outside a task and code inside tasks never run at the same moment. They take turns.
+DES: Control passes when `resume` is called and when `yield` is called.
+SEE: fn-resume fn-yield
+
+@@ task-quit | quit inside a task | tasks | 0.0.4
+SUM: [[fn-quit]] called inside a task ends the whole program.
+SEE: fn-quit
+
+@@ gui-handler-other | Handlers with other names | gui | 0.0.1
+SUM: Any property whose name starts with `on_` is read as a handler. Only `on_press` (buttons) and `on_submit` (inputs) are ever run.
+EX: A handler that is never run
+<window main>
+    body {
+        <button>
+            text: "Go";
+            on_hover: show "never shown";
+        </button>
+    }
+</window>
+IN: 1
+IN: q
+SEE: gui-handler-on-press gui-handler-on-submit

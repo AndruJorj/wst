@@ -1,0 +1,21 @@
+two 1
+[30, 20, 10]
+{x: 2, y: 1}
+[6, 5]
+caught: The variable $nope has not been given a value yet.
+caught: Position 9 is outside the list. The list has 3 item(s), and positions start at 1.
+two [30, 20, 10]
+caught: Assertion failed: $a == 1
+caught: Assertion failed: a must be one (the test was: $a == 1)
+caught: Assertion failed: $l[1] > 100
+caught: The condition of 'assert' must be true or false, but it is a number (5). Try a comparison such as $x > 0.
+worked on attempt 3
+3
+attempt 1
+attempt 2
+gave up: always fails
+caught: 'retry' needs a whole number of attempts (1 or more), but got 0.
+caught: 'retry' needs a whole number of attempts (1 or more), but got 1.5.
+after function: boom
+loop 1
+done loop

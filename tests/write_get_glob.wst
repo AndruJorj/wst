@@ -1,0 +1,33 @@
+# write_lines round trip
+write_lines("wgg_out.txt", ["one", 2, "three"]);
+show read_lines("wgg_out.txt"), length(read file "wgg_out.txt");
+write_lines("wgg_empty.txt", []);
+show length(read file "wgg_empty.txt");
+try { write_lines("wgg_out.txt", "not a list"); } catch { show "caught:", $error; }
+try { write_lines("wgg_no_such_folder/x.txt", ["a"]); } catch { show "caught:", $error; }
+try { write_lines(5, ["a"]); } catch { show "caught:", $error; }
+delete_file("wgg_out.txt");
+delete_file("wgg_empty.txt");
+
+# get_or
+$cfg = { name: "Ana"; level: 0; };
+show get_or($cfg, "name", "Player"), get_or($cfg, "colour", "red"), get_or($cfg, "level", 99);
+$l = [10, 20];
+show get_or($l, 2, "x"), get_or($l, 3, "x"), get_or($l, 0, "x");
+try { get_or("text", 1, 2); } catch { show "caught:", $error; }
+try { get_or($l, "a", 2); } catch { show "caught:", $error; }
+
+# glob, on files made just for this test
+make_folder("wgg_sprites");
+for each $n in ["a.png", "b.png", "ab.png", "c.PNG", ".hidden.png", "notes.txt"] {
+    write "x" to file join_path("wgg_sprites", $n);
+}
+show glob("wgg_sprites/*.png");
+show glob("wgg_sprites/?.png");
+show glob("wgg_sprites/*");
+show glob("wgg_sprites/.*");
+show glob("wgg_sprites/*.PNG"), glob("wgg_sprites/nothing*"), glob("wgg_no_folder/*.png");
+show glob("wgg_sprites/notes.txt"), glob("wgg_sprites/missing.txt");
+try { glob("wgg_*/a.png"); } catch { show "caught:", $error; }
+for each $n in list_files("wgg_sprites") { delete_file(join_path("wgg_sprites", $n)); }
+delete_folder("wgg_sprites");

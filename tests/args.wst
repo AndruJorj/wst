@@ -1,0 +1,8 @@
+# arguments(), program_name(), set_exit_status(), quit()
+show arguments();
+show length(arguments());
+show type_of(arguments());
+show file_name(program_name());
+for each $a in arguments() { show "arg:", $a; }
+set_exit_status(3);
+show "still running";

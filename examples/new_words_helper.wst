@@ -1,0 +1,4 @@
+# A helper file that defines functions named like the newer statement words (swap, retry).
+# Programs that load it with  use  must still be able to call them.
+function swap $x, $y { show "helper swap", $x, $y; }
+function retry $n { show "helper retry", $n; }

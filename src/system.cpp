@@ -16,12 +16,14 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cerrno>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <iostream>
 #include <iterator>
+#include <unordered_map>
 
 #ifndef _WIN32
 #include <fcntl.h>
@@ -42,7 +44,7 @@ namespace {
 const std::string& needText(const Value& v, const char* fn, int line) {
     if (v.type != VT::String)
         err(std::string("'") + fn + "' needs text, but got a " + v.typeName() + ".", line);
-    return v.str;
+    return v.str();
 }
 
 long long needInt(const Value& v, const char* fn, int line) {
@@ -102,6 +104,32 @@ std::string joinPaths(const std::vector<Value>& parts) {
 }
 
 // Seconds since 1970 (the same unit as timestamp()), or -1 if the path cannot be read.
+// ---------------------------------------------------------------- v0.0.8: guessing a MIME type
+
+// Looks up the MIME type for a file extension (no leading dot, any case). Unknown extensions,
+// and files with no extension at all, give the generic "application/octet-stream".
+std::string mimeForExtension(const std::string& ext) {
+    std::string low = ext;
+    for (auto& c : low) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    static const std::unordered_map<std::string, std::string> table = {
+        {"txt", "text/plain"}, {"md", "text/markdown"}, {"csv", "text/csv"},
+        {"html", "text/html"}, {"htm", "text/html"}, {"css", "text/css"},
+        {"js", "text/javascript"}, {"json", "application/json"}, {"xml", "application/xml"},
+        {"wst", "text/plain"}, {"c", "text/x-c"}, {"h", "text/x-c"},
+        {"cpp", "text/x-c++"}, {"hpp", "text/x-c++"}, {"py", "text/x-python"}, {"sh", "application/x-sh"},
+        {"png", "image/png"}, {"jpg", "image/jpeg"}, {"jpeg", "image/jpeg"}, {"gif", "image/gif"},
+        {"svg", "image/svg+xml"}, {"webp", "image/webp"}, {"ico", "image/x-icon"}, {"bmp", "image/bmp"},
+        {"pdf", "application/pdf"}, {"zip", "application/zip"}, {"gz", "application/gzip"},
+        {"tar", "application/x-tar"}, {"7z", "application/x-7z-compressed"},
+        {"mp3", "audio/mpeg"}, {"wav", "audio/wav"}, {"ogg", "audio/ogg"},
+        {"mp4", "video/mp4"}, {"webm", "video/webm"}, {"avi", "video/x-msvideo"},
+        {"woff", "font/woff"}, {"woff2", "font/woff2"}, {"ttf", "font/ttf"}, {"otf", "font/otf"},
+        {"exe", "application/x-msdownload"}, {"bin", "application/octet-stream"},
+    };
+    auto it = table.find(low);
+    return it == table.end() ? "application/octet-stream" : it->second;
+}
+
 double modifiedTime(const std::string& path) {
     struct stat st;
     if (::stat(path.c_str(), &st) != 0) return -1;
@@ -127,13 +155,13 @@ struct Command {
 Command commandFrom(const Value& v, const char* fn, int line) {
     Command c;
     if (v.type == VT::String) {
-        if (v.str.find_first_not_of(" \t\r\n") == std::string::npos)
+        if (v.str().find_first_not_of(" \t\r\n") == std::string::npos)
             err(std::string("'") + fn + "' needs a command to run, but the text is empty.", line);
         c.viaShell = true;
-        c.words.push_back(v.str);
+        c.words.push_back(v.str());
     } else if (v.type == VT::List) {
-        if (v.items.empty()) err(std::string("'") + fn + "' needs a list with at least the program name in it.", line);
-        for (const auto& w : v.items) c.words.push_back(w.toString());
+        if (v.items().empty()) err(std::string("'") + fn + "' needs a list with at least the program name in it.", line);
+        for (const auto& w : v.items()) c.words.push_back(w.toString());
         if (c.words[0].empty()) err(std::string("'") + fn + "' needs a program name as the first item of the list.", line);
     } else {
         err(std::string("'") + fn + "' needs text such as \"ls -l\", or a list such as [\"ls\", \"-l\"], but got a " +
@@ -272,6 +300,19 @@ Finished spawn(const Command& cmd, const std::string* input, bool capture, int l
     err("Could not " + what + " \"" + path + "\".", line);
 }
 
+// Does the name fit the pattern?  * stands for any run of characters (even none), ? for exactly one.
+bool wildMatch(const std::string& p, const std::string& s) {
+    size_t pi = 0, si = 0, star = std::string::npos, mark = 0;
+    while (si < s.size()) {
+        if (pi < p.size() && p[pi] == '*') { star = pi++; mark = si; }
+        else if (pi < p.size() && (p[pi] == '?' || p[pi] == s[si])) { ++pi; ++si; }
+        else if (star != std::string::npos) { pi = star + 1; si = ++mark; }   // let the last * swallow one more character
+        else return false;
+    }
+    while (pi < p.size() && p[pi] == '*') ++pi;
+    return pi == p.size();
+}
+
 } // namespace
 
 // ---------------------------------------------------------------- the built-in functions
@@ -283,10 +324,30 @@ void Interpreter::registerSystemBuiltins() {
     // ------------------------------------------------ the program and its arguments
     def("arguments", 0, 0, [](Interpreter& in, Args&, int) {
         Value out = Value::List();
-        for (const auto& s : in.programArgs) out.items.push_back(Value::Str(s));
+        for (const auto& s : in.programArgs) out.itemsw().push_back(Value::Str(s));
         return out;
     });
     def("program_name", 0, 0, [](Interpreter& in, Args&, int) { return Value::Str(in.programName); });
+    // v0.0.8: parse_arguments() sorts arguments() into flags and plain words.
+    //   wst tool.wst --name=Alex --verbose report.txt
+    //   -> { flags: { name: "Alex"; verbose: true; }; positional: ["report.txt"]; }
+    // A word starting with "--" is a flag. "--key=value" gives that flag a value; "--key" alone
+    // (nothing after it) is simply true. Every other word is a plain, positional word.
+    def("parse_arguments", 0, 0, [](Interpreter& in, Args&, int) {
+        Value flags = Value::Dict();
+        Value positional = Value::List();
+        for (const auto& w : in.programArgs) {
+            if (!(w.size() > 2 && w[0] == '-' && w[1] == '-')) { positional.itemsw().push_back(Value::Str(w)); continue; }
+            std::string body = w.substr(2);
+            size_t eq = body.find('=');
+            if (eq == std::string::npos) flags.dictSet(body, Value::Bool(true));
+            else flags.dictSet(body.substr(0, eq), Value::Str(body.substr(eq + 1)));
+        }
+        Value out = Value::Dict();
+        out.dictSet("flags", flags);
+        out.dictSet("positional", positional);
+        return out;
+    });
 
     def("set_exit_status", 1, 1, [](Interpreter& in, Args& a, int ln) {
         long long n = needInt(a[0], "set_exit_status", ln);
@@ -329,6 +390,8 @@ void Interpreter::registerSystemBuiltins() {
     // run("sort", "b\na\n")           the optional second value is typed into the program as its input
     // The answer is a dictionary:  { output: ...; errors: ...; status: 0; ok: true; }
     def("run", 1, 2, [](Interpreter&, Args& a, int ln) {
+        if (Interpreter::journaling)
+            err("'run' cannot be used inside a transaction, because what another program does cannot be undone.", ln);
         Command cmd = commandFrom(a[0], "run", ln);
         std::string input;
         const std::string* inp = nullptr;
@@ -343,6 +406,8 @@ void Interpreter::registerSystemBuiltins() {
     });
     // run_live(...) lets the program talk to the screen and keyboard directly. Gives back its status number.
     def("run_live", 1, 1, [](Interpreter&, Args& a, int ln) {
+        if (Interpreter::journaling)
+            err("'run_live' cannot be used inside a transaction, because what another program does cannot be undone.", ln);
         Command cmd = commandFrom(a[0], "run_live", ln);
         return Value::Num(spawn(cmd, nullptr, false, ln).status);
     });
@@ -362,7 +427,39 @@ void Interpreter::registerSystemBuiltins() {
         if (!ok) err("Could not read the folder \"" + path + "\". Does it exist, and is it a folder?", ln);
         std::sort(names.begin(), names.end());
         Value out = Value::List();
-        for (auto& n : names) out.items.push_back(Value::Str(n));
+        for (auto& n : names) out.itemsw().push_back(Value::Str(n));
+        return out;
+    });
+    // glob("sprites/*.png") gives the paths that match, in alphabetical order. * stands for any run of characters
+    // (even none) and ? for exactly one character. Wildcards are only allowed in the last part of the path.
+    // A name that starts with a dot only matches when the last part of the pattern starts with a dot too (as in a shell).
+    // A folder that does not exist simply matches nothing.
+    def("glob", 1, 1, [](Interpreter&, Args& a, int ln) {
+        std::string pattern = a[0].toString();
+        size_t slash = pattern.find_last_of('/');
+        std::string dir = slash == std::string::npos ? "" : pattern.substr(0, slash + 1);   // keeps the trailing '/'
+        std::string last = slash == std::string::npos ? pattern : pattern.substr(slash + 1);
+        if (dir.find_first_of("*?") != std::string::npos)
+            err("'glob' only allows * and ? in the last part of the path, like \"sprites/*.png\".", ln);
+        Value out = Value::List();
+        if (last.empty()) return out;
+        std::error_code ec;
+        if (last.find_first_of("*?") == std::string::npos) {   // no wildcard: the path itself, if it exists
+            if (fs::exists(pattern, ec) && !ec) out.itemsw().push_back(Value::Str(pattern));
+            return out;
+        }
+        std::string where = dir.empty() ? "." : dir;
+        if (!fs::is_directory(where, ec) || ec) return out;
+        std::vector<std::string> names;
+        try {
+            for (const auto& entry : fs::directory_iterator(where)) {
+                std::string n = entry.path().filename().string();
+                if (n.empty() || (n[0] == '.' && last[0] != '.')) continue;
+                if (wildMatch(last, n)) names.push_back(n);
+            }
+        } catch (const fs::filesystem_error&) {}
+        std::sort(names.begin(), names.end());
+        for (auto& n : names) out.itemsw().push_back(Value::Str(dir + n));
         return out;
     });
     def("is_file", 1, 1, [](Interpreter&, Args& a, int) {
@@ -391,34 +488,52 @@ void Interpreter::registerSystemBuiltins() {
         if (t < 0) err("Could not get the date of \"" + path + "\". Does it exist?", ln);
         return Value::Num(t);
     });
-    def("make_folder", 1, 1, [](Interpreter&, Args& a, int ln) {
+    def("make_folder", 1, 1, [](Interpreter& in, Args& a, int ln) {
         std::string path = a[0].toString();
         std::error_code ec;
         if (path.empty()) err("'make_folder' needs the name of a folder, but the text is empty.", ln);
         if (fs::exists(path, ec) && !fs::is_directory(path, ec))
             err("Could not make the folder \"" + path + "\", because a file with that name already exists.", ln);
+        std::vector<std::string> created;   // inside a transaction: which of the folders on the way are new
+        if (Interpreter::journaling) {
+            std::vector<std::string> missing;
+            for (fs::path q = Interpreter::txAbsolute(path); !q.empty() && !fs::exists(q, ec); q = q.parent_path()) {
+                missing.push_back(q.string());
+                if (q == q.parent_path()) break;
+            }
+            created.assign(missing.rbegin(), missing.rend());   // the outermost first
+        }
         fs::create_directories(path, ec);
         if (ec) err("Could not make the folder \"" + path + "\". Is the folder it should go in writable?", ln);
+        if (Interpreter::journaling) in.txNoteMakeFolder(created);
         return Value();
     });
-    def("delete_folder", 1, 1, [](Interpreter&, Args& a, int ln) {
+    def("delete_folder", 1, 1, [](Interpreter& in, Args& a, int ln) {
         std::string path = a[0].toString();
         std::error_code ec;
         if (!fs::is_directory(path, ec) || ec) err("Could not delete the folder \"" + path + "\". Does it exist, and is it a folder?", ln);
         if (!fs::remove(path, ec) || ec) err("Could not delete the folder \"" + path + "\". A folder must be empty before it can be deleted.", ln);
+        if (Interpreter::journaling) in.txNoteDeleteFolder(path);
         return Value();
     });
-    def("rename_file", 2, 2, [](Interpreter&, Args& a, int ln) {
+    def("rename_file", 2, 2, [](Interpreter& in, Args& a, int ln) {
         std::string from = a[0].toString(), to = a[1].toString();
         std::error_code ec;
+        bool replacedFolder = false;
+        if (Interpreter::journaling) {   // a file that is renamed over is replaced, so keep a copy of it
+            replacedFolder = fs::is_directory(to, ec);
+            if (!replacedFolder) in.txBackupFile(to, ln);
+        }
         fs::rename(from, to, ec);
         if (ec) err("Could not rename \"" + from + "\" to \"" + to + "\". Does the first one exist?", ln);
+        if (Interpreter::journaling) in.txNoteRename(from, to, replacedFolder);
         return Value();
     });
-    def("copy_file", 2, 2, [](Interpreter&, Args& a, int ln) {
+    def("copy_file", 2, 2, [](Interpreter& in, Args& a, int ln) {
         std::string from = a[0].toString(), to = a[1].toString();
         std::error_code ec;
         if (!fs::is_regular_file(from, ec) || ec) err("Could not copy \"" + from + "\". Is it a file that exists?", ln);
+        if (Interpreter::journaling) in.txBackupFile(to, ln);
         fs::copy_file(from, to, fs::copy_options::overwrite_existing, ec);
         if (ec) err("Could not copy \"" + from + "\" to \"" + to + "\". Is the place it should go writable?", ln);
         return Value();
@@ -429,11 +544,14 @@ void Interpreter::registerSystemBuiltins() {
         if (ec) err("Could not find out which folder the program is in.", ln);
         return Value::Str(p);
     });
-    def("change_folder", 1, 1, [](Interpreter&, Args& a, int ln) {
+    def("change_folder", 1, 1, [](Interpreter& in, Args& a, int ln) {
         std::string path = a[0].toString();
         std::error_code ec;
+        std::string before;
+        if (Interpreter::journaling) before = fs::current_path(ec).string();
         fs::current_path(path, ec);
         if (ec) err("Could not move into the folder \"" + path + "\". Does it exist?", ln);
+        if (Interpreter::journaling) in.txNoteChangeFolder(before);
         return Value();
     });
 
@@ -446,6 +564,13 @@ void Interpreter::registerSystemBuiltins() {
         size_t dot = n.rfind('.');
         if (dot == std::string::npos || dot == 0) return Value::Str("");   // no dot, or a hidden file like ".profile"
         return Value::Str(n.substr(dot + 1));
+    });
+    // v0.0.8: mime_type(path) guesses the MIME type from the file's extension (not its contents).
+    def("mime_type", 1, 1, [](Interpreter&, Args& a, int) {
+        std::string n = nameOf(a[0].toString());
+        size_t dot = n.rfind('.');
+        std::string ext = (dot == std::string::npos || dot == 0) ? "" : n.substr(dot + 1);
+        return Value::Str(mimeForExtension(ext));
     });
 }
 

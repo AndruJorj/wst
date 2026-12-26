@@ -1,0 +1,356 @@
+@@ fn-arguments | arguments | system | 0.0.6
+SUM: Gives the words that were typed after the program name, as a list of text.
+SYN: arguments()
+RET: list of text
+DES: For `wst tool.wst one "two words"` the list is `["one", "two words"]`. Words come exactly as typed; nothing is split, changed or expanded by wst. If nothing was typed, the list is empty. The same list is available with `wst -e "code" words`.
+EX: Showing the arguments
+NORUN:
+$ wst tool.wst one "two words"
+show arguments();
+SEE: fn-program_name fn-set_exit_status fn-run
+
+@@ fn-program_name | program_name | system | 0.0.6
+SUM: Gives the name of the program file, as it was typed on the command line.
+SYN: program_name()
+RET: text
+DES: Gives empty text when the code came from `wst -e` or from the interactive prompt.
+EX: A program that knows its own name
+show "Usage:", file_name(program_name()), "pattern";
+SEE: fn-arguments fn-file_name
+
+@@ fn-set_exit_status | set_exit_status | system | 0.0.6
+SUM: Chooses the number the program gives back to the shell when it ends, and keeps running.
+SYN: set_exit_status(number)
+PAR: number | number | A whole number from 0 to 255. 0 means success.
+RET: nothing
+DES: The status is used when the program ends normally, and by [[fn-quit]] when it is called without a number. `quit(number)` always uses its own number. An error that stops the program still ends with status 1.
+EX: Remembering a problem and carrying on
+$problems = 0;
+for each $n in [1, 2, 3] { if $n == 2 { increase $problems; } }
+unless $problems == 0 { set_exit_status(1); }
+show "checked everything";
+FAIL:
+ERR: A number that is too large
+set_exit_status(256);
+SEE: fn-quit exit-codes
+
+@@ fn-read_line | read_line | system | 0.0.6
+SUM: Reads the next line of standard input, or gives `nothing` when the input is finished.
+SYN: read_line()
+RET: text, or nothing
+DES: Unlike [[fn-ask]], it prints no prompt and it never stops the program when the input ends. The line break is removed. Use it to process everything a user types or pipes in.
+EX: Numbering every line of the input
+$n = 0;
+while true {
+    $line = read_line();
+    if $line == nothing { stop; }
+    increase $n;
+    show $n + ":", $line;
+}
+IN: first
+IN: second
+SEE: fn-read_input fn-ask
+
+@@ fn-read_input | read_input | system | 0.0.6
+SUM: Reads everything that is left of standard input, as one piece of text.
+SYN: read_input()
+RET: text
+DES: Gives empty text when nothing is left. Combine it with [[fn-lines]] to get a list of lines.
+EX: Counting the lines of the input
+show length(lines(read_input()));
+IN: one
+IN: two
+IN: three
+SEE: fn-read_line fn-lines
+
+@@ fn-show_error | show_error | system | 0.0.6
+SUM: Prints values on one line to the error stream, followed by a line break.
+SYN: show_error(value, ...)
+SYN: show_error value, value;
+RET: nothing
+DES: Works like [[st-show]], but the text goes to the error output, so it does not mix with the normal output when it is saved to a file or piped to another program. Normal output printed earlier appears first.
+EX: A message on the error stream
+show "result";
+show_error "something to look at";
+SEE: st-show err-uncaught
+
+@@ fn-run | run | system | 0.0.6
+SUM: Runs another program and waits until it has finished.
+SYN: run(command)
+SYN: run(command, input)
+PAR: command | text or list | Text is given to the shell, so pipes and quotes work as in a terminal. A list is run directly: the first item is the program, and every other item is exactly one argument.
+PAR: input | text | Optional. Typed into the program as its input. Without it, the program sees an empty input.
+RET: dictionary with the keys `output`, `errors`, `status` and `ok`
+DES: `output` and `errors` are what the program printed, `status` is the number it ended with (0 means success) and `ok` is `true` when the status is 0. A program killed by a signal gives 128 plus the signal number, and a program that cannot be found gives status 127. The typed input of wst itself is never given to the program.
+DES: Use a list when parts of the command come from variables or from a user, because no part can then be mistaken for shell syntax.
+EX: Running a command
+$r = run("echo hello");
+show trim($r.output), $r.status, $r.ok;
+EX: Giving a program input
+show run("sort", "pear\napple\n").output;
+EX: A list is run without the shell
+show run(["echo", "a  b", "$HOME", "*"]).output;
+EX: A program that fails
+$r = run("echo trouble 1>&2; exit 2");
+show $r.ok, $r.status, trim($r.errors);
+ERR: Nothing to run
+run("");
+SEE: fn-run_live fn-arguments fn-quit
+
+@@ fn-run_live | run_live | system | 0.0.6
+SUM: Runs another program that talks directly to the screen and the keyboard.
+SYN: run_live(command)
+PAR: command | text or list | The same two forms as for [[fn-run]].
+RET: number, the status the program ended with
+DES: Nothing is collected. Use it for programs such as editors, pagers and anything that needs the terminal. Call `fullscreen(false)` first if the program uses [[fn-fullscreen]].
+EX: A command that prints for itself
+show "before";
+$status = run_live("echo printed by the other program");
+show "after, status", $status;
+SEE: fn-run
+
+@@ fn-list_files | list_files | system | 0.0.6
+SUM: Gives the names of everything in a folder, in alphabetical order.
+SYN: list_files(path)
+PAR: path | text | The folder. Use `"."` for the current folder.
+RET: list of text
+DES: Only the names are given, not the path in front of them. Names that start with a dot are included. Use [[fn-is_folder]] to tell folders from files.
+EX: Listing a folder
+make_folder("demo_list");
+write "x" to file join_path("demo_list", "b.txt");
+write "x" to file join_path("demo_list", "a.txt");
+show list_files("demo_list");
+delete_file(join_path("demo_list", "a.txt"));
+delete_file(join_path("demo_list", "b.txt"));
+delete_folder("demo_list");
+ERR: A folder that does not exist
+show list_files("no_such_folder");
+SEE: fn-is_folder fn-join_path fn-make_folder
+
+@@ fn-is_file | is_file | system | 0.0.6
+SUM: Tests whether a path is an ordinary file.
+SYN: is_file(path)
+RET: boolean
+EX: A file and a missing path
+write "x" to file "demo_is_file.txt";
+show is_file("demo_is_file.txt"), is_file("missing.txt");
+delete_file("demo_is_file.txt");
+SEE: fn-is_folder fn-path_exists fn-file_exists
+
+@@ fn-is_folder | is_folder | system | 0.0.6
+SUM: Tests whether a path is a folder.
+SYN: is_folder(path)
+RET: boolean
+EX: The current folder
+show is_folder("."), is_folder("missing_folder");
+SEE: fn-is_file fn-path_exists
+
+@@ fn-path_exists | path_exists | system | 0.0.6
+SUM: Tests whether anything, a file or a folder, exists at a path.
+SYN: path_exists(path)
+RET: boolean
+EX: Something that is there and something that is not
+show path_exists("."), path_exists("missing_thing");
+SEE: fn-is_file fn-is_folder fn-file_exists
+
+@@ fn-file_size | file_size | system | 0.0.6
+SUM: Gives the size of a file in bytes.
+SYN: file_size(path)
+RET: number
+EX: The size of a small file
+write "hello" to file "demo_size.txt";
+show file_size("demo_size.txt");
+delete_file("demo_size.txt");
+ERR: A folder instead of a file
+show file_size(".");
+SEE: fn-is_file fn-file_modified
+
+@@ fn-file_modified | file_modified | system | 0.0.6
+SUM: Gives the time a file or folder was last changed, in seconds since 1 January 1970.
+SYN: file_modified(path)
+RET: number, in the same unit as [[fn-timestamp]]
+EX: Was the file changed in the last minute?
+write "x" to file "demo_modified.txt";
+show timestamp() - file_modified("demo_modified.txt") < 60;
+delete_file("demo_modified.txt");
+SEE: fn-timestamp fn-file_size
+
+@@ fn-make_folder | make_folder | system | 0.0.6
+SUM: Makes a folder, and any folders above it that are missing.
+SYN: make_folder(path)
+RET: nothing
+DES: Making a folder that already exists is not an error. It is an error if a file with that name exists.
+EX: Making nested folders
+make_folder(join_path("demo_make", "one", "two"));
+show is_folder(join_path("demo_make", "one", "two"));
+delete_folder(join_path("demo_make", "one", "two"));
+delete_folder(join_path("demo_make", "one"));
+delete_folder("demo_make");
+SEE: fn-delete_folder fn-join_path
+
+@@ fn-delete_folder | delete_folder | system | 0.0.6
+SUM: Deletes an empty folder.
+SYN: delete_folder(path)
+RET: nothing
+DES: A folder that still holds something is never deleted. Delete its files first with [[fn-delete_file]].
+EX: Making and deleting a folder
+make_folder("demo_delete");
+delete_folder("demo_delete");
+show path_exists("demo_delete");
+ERR: A folder that is not empty
+make_folder("demo_full");
+write "x" to file join_path("demo_full", "f.txt");
+delete_folder("demo_full");
+SEE: fn-make_folder fn-delete_file
+
+@@ fn-rename_file | rename_file | system | 0.0.6
+SUM: Renames or moves a file or folder.
+SYN: rename_file(from, to)
+RET: nothing
+DES: An existing file at the new name is replaced.
+EX: Renaming a file
+write "x" to file "demo_old.txt";
+rename_file("demo_old.txt", "demo_new.txt");
+show file_exists("demo_old.txt"), file_exists("demo_new.txt");
+delete_file("demo_new.txt");
+SEE: fn-copy_file fn-delete_file
+
+@@ fn-copy_file | copy_file | system | 0.0.6
+SUM: Copies a file. An existing file at the new name is replaced.
+SYN: copy_file(from, to)
+RET: nothing
+EX: Copying a file
+write "data" to file "demo_a.txt";
+copy_file("demo_a.txt", "demo_b.txt");
+show read file "demo_b.txt";
+delete_file("demo_a.txt");
+delete_file("demo_b.txt");
+SEE: fn-rename_file
+
+@@ fn-current_folder | current_folder | system | 0.0.6
+SUM: Gives the folder the program is working in.
+SYN: current_folder()
+RET: text
+DES: Relative file names, and programs started with [[fn-run]], work from this folder.
+EX: Showing that there is a current folder
+show is_folder(current_folder());
+SEE: fn-change_folder
+
+@@ fn-change_folder | change_folder | system | 0.0.6
+SUM: Moves the program into another folder.
+SYN: change_folder(path)
+RET: nothing
+EX: Going into a folder and back
+$start = current_folder();
+make_folder("demo_cd");
+change_folder("demo_cd");
+show file_name(current_folder());
+change_folder($start);
+delete_folder("demo_cd");
+ERR: A folder that does not exist
+change_folder("no_such_folder");
+SEE: fn-current_folder
+
+@@ fn-join_path | join_path | system | 0.0.6
+SUM: Joins parts of a path with exactly one slash between them.
+SYN: join_path(part, part, ...)
+RET: text
+DES: Empty parts are skipped, and a part that starts with a slash does not start a new root. The first part may start with a slash. Nothing has to exist.
+EX: Joining parts
+show join_path("photos", "2024", "cat.jpg");
+EX: Extra slashes are tidied
+show join_path("photos/", "/2024");
+SEE: fn-file_name fn-folder_of fn-file_extension
+
+@@ fn-file_name | file_name | system | 0.0.6
+SUM: Gives the last part of a path: the name of the file or folder.
+SYN: file_name(path)
+RET: text
+EX: A path with folders
+show file_name("photos/2024/cat.jpg");
+EX: A folder with a slash at the end
+show file_name("photos/2024/");
+SEE: fn-folder_of fn-file_extension fn-join_path
+
+@@ fn-folder_of | folder_of | system | 0.0.6
+SUM: Gives a path without its last part: the folder a file is in.
+SYN: folder_of(path)
+RET: text
+DES: Gives empty text when the path has no folder in it.
+EX: A path with folders
+show folder_of("photos/2024/cat.jpg");
+EX: A plain name
+show "[" + folder_of("cat.jpg") + "]";
+SEE: fn-file_name fn-join_path
+
+@@ fn-file_extension | file_extension | system | 0.0.6
+SUM: Gives the part of a file name after the last dot, without the dot.
+SYN: file_extension(path)
+RET: text
+DES: Gives empty text when there is no dot, or when the only dot starts the name (as in `.profile`).
+EX: Two examples
+show file_extension("archive.tar.gz"), "[" + file_extension("README") + "]";
+SEE: fn-file_name
+
+@@ fn-write_lines | write_lines | system | 0.0.6
+SUM: Writes a list to a file, one item per line.
+SYN: write_lines(path, list)
+PAR: path | text | The file to write. An existing file is replaced.
+PAR: list | list | The items to write. Each one is turned into text.
+RET: nothing
+DES: Every line, including the last one, ends with a line break, so `read_lines` gives back the same list. An empty list makes an empty file.
+EX: Saving and reading a list of lines
+write_lines("demo_lines.txt", ["red", "green", "blue"]);
+show read_lines("demo_lines.txt");
+delete_file("demo_lines.txt");
+SEE: fn-read_lines fn-delete_file
+
+@@ fn-get_or | get_or | system | 0.0.6
+SUM: Looks up a key in a dictionary (or a position in a list) and gives a fallback when it is not there.
+SYN: get_or(collection, key, fallback)
+PAR: collection | dictionary or list | Where to look.
+PAR: key | text or number | A key for a dictionary. For a list, a position starting at 1.
+PAR: fallback | any value | What to give back when there is no such key or position.
+RET: any value
+DES: A key that exists is always found, even when its value is 0 or false. The fallback is worked out before the call, whether or not it is needed.
+EX: A setting with a default
+$config = { name: "Ana"; level: 0; };
+show get_or($config, "name", "Player"), get_or($config, "colour", "red"), get_or($config, "level", 99);
+show get_or([10, 20], 2, "none"), get_or([10, 20], 3, "none");
+SEE: fn-contains fn-keys
+
+@@ fn-glob | glob | system | 0.0.6
+SUM: Gives the files and folders whose names fit a pattern, in alphabetical order.
+SYN: glob(pattern)
+PAR: pattern | text | A path whose last part may use `*` (any run of characters, even none) and `?` (exactly one character), like "sprites/*.png".
+RET: list of text
+DES: Each result keeps the folder part of the pattern, so it can be used as a path straight away. Wildcards are only allowed in the last part of the path. A name that starts with a dot is only matched when the last part of the pattern starts with a dot too. A folder that does not exist matches nothing, so the result is an empty list. A pattern without wildcards gives the path itself if it exists.
+EX: Finding every .png in a folder
+make_folder("demo_sprites");
+for each $name in ["a.png", "b.png", "notes.txt"] {
+    write "x" to file join_path("demo_sprites", $name);
+}
+show glob("demo_sprites/*.png");
+show glob("demo_sprites/?.txt"), glob("demo_sprites/notes.txt");
+for each $name in list_files("demo_sprites") { delete_file(join_path("demo_sprites", $name)); }
+delete_folder("demo_sprites");
+SEE: fn-list_files fn-file_extension fn-is_file
+
+@@ version-0-0-6 | Version 0.0.6 | ref | 0.0.6
+SUM: Added the system library (arguments, streams, running other programs, folders and file information) and a few small additions: swap, assert, retry, write_lines, get_or and glob.
+NOTE: Program: [[fn-arguments]], [[fn-program_name]], [[fn-set_exit_status]].
+NOTE: Streams: [[fn-read_line]], [[fn-read_input]], [[fn-show_error]].
+NOTE: Other programs: [[fn-run]], [[fn-run_live]].
+NOTE: Folders and files: [[fn-list_files]], [[fn-is_file]], [[fn-is_folder]], [[fn-path_exists]], [[fn-file_size]], [[fn-file_modified]], [[fn-make_folder]], [[fn-delete_folder]], [[fn-rename_file]], [[fn-copy_file]], [[fn-current_folder]], [[fn-change_folder]].
+NOTE: Paths: [[fn-join_path]], [[fn-file_name]], [[fn-folder_of]], [[fn-file_extension]].
+NOTE: New statements: `swap $a, $b;` exchanges two values, `assert test;` (or `assert test, "message";`) stops with an error that quotes the test when it is false, and `retry 3 times { ... }` runs a block again when it fails (`$attempt` counts the tries). Like every newer statement word, each one gives way to a function of the same name that the program (or a file it loads with `use`) defines.
+NOTE: New functions: [[fn-write_lines]], [[fn-get_or]], [[fn-glob]].
+NOTE: Observable values: `when $health changes { ... }` runs its block after any statement that changes the global `$health`. Inside the block `$old` and `$new` hold the value before and after. The block runs at the top level, like the handlers of a window, so `$total = $new * 2;` inside it changes the global `$total`. `$old` and `$new` only exist while it runs, and whatever the program had in them comes back afterwards.
+NOTE: What a watcher sees: a variable or a path of keys inside it (`$player.health`, `$settings.window.width`; not a list position like `$items[1]`). Assignments (`=` `+=` ... `increase` `decrease`), `add`, `remove`, `insert`, `swap`, and the stepping of a `for each` variable all count, but only a real change: giving a variable the value it already has wakes nothing. A local variable with the same name is a different variable. The baseline is the value when the `when` statement is reached, and a variable that does not exist yet starts as `nothing`.
+NOTE: Rules that keep watchers safe: blocks woken by other blocks are queued, not nested, and run in the order the values changed. A block never wakes itself (its own changes to what it watches are noted but do not run it again). Two changes before a block runs make it run once, with the first old value and the latest new value. More than 1000 block runs from one change is an error. An error inside a block stops the statement that caused the change, so it can be caught around that statement. Reaching the same `when` statement again only resets its baseline.
+NOTE: Transactions: `transaction { ... }` keeps everything the block changed (variables, files, folders) if it finishes, and puts everything back if it fails. Inside the block, `abort transaction;` puts everything back and carries on after the block, and `undo last transaction;` (outside any transaction) puts back what the last finished one changed, as long as nothing else has changed those files since. The last 20 transactions can be undone. `return`, `stop` and `skip` leave the block like a normal end (the changes are kept). If the program ends inside a transaction (`quit()` or an error nobody catches), everything is put back first.
+NOTE: Transaction rules: an error caught inside the block with `try` is not a failure. Transactions nest: an inner one that finishes belongs to the outer one from then on, and an inner one that fails goes back by itself. A `when` block sees variables go back like any other change. Only the first change to each variable and file is remembered, so a block that appends to a file a million times keeps one copy of it. A file over 64 MB cannot be changed inside a transaction (wst keeps a copy in memory).
+NOTE: What a transaction cannot put back: text that was shown, what another program did (so `run` and `run_live` are refused inside a transaction), functions defined, `when` blocks registered, windows opened, `set_exit_status`. `yield` is refused inside a transaction of the task's own. A crash or Ctrl+C in the middle cannot be repaired, because what is needed to put things back lives in memory.
+NOTE: `stop watching $health;` removes the watchers on that path (and does nothing if there are none). Each change to a watched list or dictionary copies it once (so that `$old` can still hold the earlier contents). That is fast for thousands of items but adds up for hundreds of thousands; for those, watch a number such as the length, or a key inside it.
+NOTE: [[fn-quit]] without a number now uses the status chosen with [[fn-set_exit_status]].
+SEE: version-0-0-5

@@ -1,0 +1,38 @@
+# A tiny "tree" with sizes, written with folders, files and recursion
+function show_tree $folder, $indent {
+    for each $name in list_files($folder) {
+        $path = join_path($folder, $name);
+        if is_folder($path) {
+            show $indent + $name + "/";
+            show_tree($path, $indent + "  ");
+        } else {
+            show $indent + $name, "(" + file_size($path) + " bytes)";
+        }
+    }
+}
+$root = "tests/_tree";
+make_folder(join_path($root, "docs", "old"));
+make_folder(join_path($root, "src"));
+write "hello world" to file join_path($root, "readme.txt");
+write "1234567890" to file join_path($root, "src", "main.wst");
+write "" to file join_path($root, "docs", "old", "empty.md");
+write "abc" to file join_path($root, "docs", "intro.md");
+show $root + "/";
+show_tree($root, "  ");
+# total size of everything, found with a task that yields every file
+function all_files $folder {
+    for each $name in list_files($folder) {
+        $path = join_path($folder, $name);
+        if is_folder($path) { for each $inner in new_task("all_files", $path) { yield $inner; } }
+        else { yield $path; }
+    }
+}
+$total = 0;
+for each $f in new_task("all_files", $root) { $total += file_size($f); }
+show "total:", $total, "bytes";
+for each $f in new_task("all_files", $root) { delete_file($f); }
+delete_folder(join_path($root, "docs", "old"));
+delete_folder(join_path($root, "docs"));
+delete_folder(join_path($root, "src"));
+delete_folder($root);
+show path_exists($root);

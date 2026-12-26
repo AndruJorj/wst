@@ -1,0 +1,10 @@
+try { run(""); } catch { show "caught:", $error; }
+try { run("   "); } catch { show "caught:", $error; }
+try { run([]); } catch { show "caught:", $error; }
+try { run([""]); } catch { show "caught:", $error; }
+try { run(5); } catch { show "caught:", $error; }
+try { run({ a: 1; }); } catch { show "caught:", $error; }
+try { run(); } catch { show "caught:", $error; }
+try { run("a", "b", "c"); } catch { show "caught:", $error; }
+try { run_live(""); } catch { show "caught:", $error; }
+try { run_live(nothing); } catch { show "caught:", $error; }

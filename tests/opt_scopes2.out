@@ -1,0 +1,14 @@
+caught: The variable $fresh_top has not been given a value yet.
+now it exists [2, 4]
+gone: The variable $zzz has not been given a value yet.
+set set
+[1, 4]
+[4, 9]
+[9, 16]
+caught: The variable $m has not been given a value yet.
+oops
+caught: The variable $lv has not been given a value yet.
+8
+55
+caught: The variable $unset_list_ok has not been given a value yet.
+58

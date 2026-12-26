@@ -1,0 +1,34 @@
+51
+level 1 -> 2
+level 2 -> 12
+12
+tmp 4 1
+4 my old
+caught: The variable $new has not been given a value yet.
+tmp 6 2
+my new my old
+["a:5", "a done", "b:10"] 10
+["first", "second"]
+10 ["0->50"]
+5 ["0->50", "10->5"]
+["0->3"]
+caught: Watchers keep waking each other: more than 1000 'when' blocks have run because of one change. A 'when' block probably changes something that another one watches, and back again.
+501 500
+quiet again 0 500
+z ok 1
+caught: bad value 3
+3
+z ok 4
+caught in caller: bad value 3
+dyn nothing -> 1
+inner set
+total is 4 after 4
+total is 10 after 6
+shared 1
+between
+shared 2
+attempt 1
+attempt 2
+attempt 3
+error: first
+error: second

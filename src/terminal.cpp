@@ -54,7 +54,7 @@ bool needBool(const Value& v, const char* fn, int line) {
 std::string optionalText(const std::vector<Value>& a, size_t i, const char* fn, int line) {
     if (a.size() <= i || a[i].type == VT::Null) return "";
     if (a[i].type != VT::String) err(std::string("'") + fn + "' needs text for the style, like \"bold red on black\", but got a " + a[i].typeName() + ".", line);
-    return a[i].str;
+    return a[i].str();
 }
 
 // ---------------------------------------------------------------- putting the terminal back
@@ -408,7 +408,7 @@ void Interpreter::registerTerminalBuiltins() {
     def("text_width", 1, 1, [](Interpreter&, Args& a, int ln) {
         if (a[0].type != VT::String) err(std::string("'text_width' needs text, but got a ") + a[0].typeName() + ".", ln);
         long long n = 0;
-        for (size_t i = 0; i < a[0].str.size(); i += glyphLength(static_cast<unsigned char>(a[0].str[i]))) ++n;
+        for (size_t i = 0; i < a[0].str().size(); i += glyphLength(static_cast<unsigned char>(a[0].str()[i]))) ++n;
         return Value::Num(static_cast<double>(n));
     });
 

@@ -1,0 +1,5 @@
+caught: 'set_exit_status' needs a number from 0 to 255, but got 256.
+caught: 'set_exit_status' needs a number from 0 to 255, but got -1.
+caught: 'set_exit_status' needs a whole number, but got 1.5.
+caught: 'set_exit_status' needs a number, but got a string.
+before quit

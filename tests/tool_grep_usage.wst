@@ -1,0 +1,5 @@
+if is_empty(arguments()) {
+    show_error "Usage: tool_grep.wst pattern";
+    quit(2);
+}
+show "not reached";

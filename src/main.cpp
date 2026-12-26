@@ -8,7 +8,7 @@
 #include "lexer.hpp"
 #include "parser.hpp"
 
-#define WST_VERSION "0.0.7"
+#define WST_VERSION "0.0.8"
 
 using namespace wst;
 

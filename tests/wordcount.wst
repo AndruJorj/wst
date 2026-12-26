@@ -1,0 +1,17 @@
+# Count how often each word appears in some text, using a dictionary.
+$text = "the cat and the hat and the bat";
+$counts = {};
+
+for each $word in split($text, " ") {
+    if contains($counts, $word) {
+        $counts[$word] += 1;
+    } else {
+        $counts[$word] = 1;
+    }
+}
+
+for each $word in sort(keys($counts)) {
+    show $word + ":", $counts[$word];
+}
+############################################################
+# Markdown Viewer

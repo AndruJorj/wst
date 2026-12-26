@@ -1,0 +1,30 @@
+# Window handlers run at the top level: they see and change the program's globals.
+$clicks = 0;
+$label = "start";
+function bump_clicks { $clicks += 1; $label = "clicked " + $clicks; set_text("status", $label); }
+<window main>
+    title {
+        name: "Scope test";
+    }
+    body {
+        <text name="status">
+            Ready.
+        </text>
+        <button name="b1">
+            text: "Click";
+            on_press: bump_clicks();
+        </button>
+        <button name="b2">
+            text: "Inline";
+            on_press: {
+                $clicks += 10;
+                $label = "inline " + $clicks;
+                set_text("status", $label);
+            }
+        </button>
+        <input name="in1">
+            label: "Name";
+            on_submit: set_text("status", "hello " + get_input("in1") + " " + $label);
+        </input>
+    }
+</window>

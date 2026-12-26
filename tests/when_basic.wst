@@ -1,0 +1,84 @@
+# when $x changes { ... } runs after a statement changes the value. $old and $new hold the value before and after.
+$health = 100;
+$log = [];
+when $health changes {
+    add "health " + $old + " -> " + $new to $log;
+}
+$health = 75;
+$health = 75;
+$health -= 5;
+$health = $health;
+show $log;
+
+# the baseline is the value when the 'when' is reached
+$score = 10;
+when $score changes { show "score:", $old, "->", $new; }
+$score += 5;
+$score = 15;
+increase $score;
+decrease $score by 3;
+
+# a variable that does not exist yet starts out as nothing
+when $later changes { show "later:", $old, "->", $new; }
+$later = "hello";
+$later = nothing;
+
+# keys inside a dictionary
+$player = {name: "Ana"; health: 100; items: [];};
+when $player.health changes { show "player health", $old, "->", $new; }
+when $player.name changes { show "player name", $old, "->", $new; }
+$player.health -= 10;
+$player.name = "Ana";
+$player.name = "Bo";
+$player.items = [1];
+$player = {name: "Bo"; health: 90; items: [];};
+$player = {name: "Bo"; health: 1; items: [];};
+remove "health" from $player;
+$player.health = 5;
+
+# the nested path may not exist yet
+$cfg = {};
+when $cfg.window.width changes { show "width:", $old, "->", $new; }
+$cfg.window = {width: 80;};
+$cfg.window.width = 100;
+$cfg = {};
+
+# lists: add, insert, remove, item assignment and += all count
+$items = [];
+when $items changes { show "items:", $old, "->", $new; }
+add "a" to $items;
+insert "b" into $items at 1;
+$items[1] = "B";
+remove 2 from $items;
+$items += ["x", "y"];
+$items[1] = "B";
+
+# swap changes two variables
+$p = 1;
+$q = 2;
+when $p changes { show "p:", $old, "->", $new; }
+when $q changes { show "q:", $old, "->", $new; }
+swap $p, $q;
+swap $p, $p;
+
+# reaching the same 'when' again does not add another watcher
+$w = 0;
+for each $i from 1 to 3 { when $w changes { show "w handler"; } }
+$w = 1;
+
+# stop watching
+$tick = 0;
+when $tick changes { show "tick", $new; }
+$tick = 1;
+stop watching $tick;
+$tick = 2;
+stop watching $never_watched;
+show "after stop", $tick;
+when $tick changes { show "tick again", $new; }
+$tick = 3;
+
+# loop variables step too
+$step = 0;
+when $step changes { show "step", $old, "->", $new; }
+for each $step in [1, 2, 2, 3] { }
+for each $step from 3 to 5 { }

@@ -1,0 +1,4 @@
+$health = -5;
+show "before";
+assert $health >= 0, "Health must not be negative";
+show "after";

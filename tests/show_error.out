@@ -1,0 +1,6 @@
+out 1
+to the error stream 42
+out 2
+
+a b
+out 3

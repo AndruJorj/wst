@@ -1,0 +1,36 @@
+5 [1, 2, 3] {a: 99} made inside
+caught: something went wrong
+5 [1, 2, 3] {a: 99}
+caught: The variable $other has not been given a value yet.
+caught: The variable $last has not been given a value yet.
+caught: The variable $i has not been given a value yet.
+caught: You cannot divide by zero.
+caught: 'length' works on text, lists and dictionaries, not a number.
+5
+caught: stop
+[1, 2, 3] [1, 2, 3]
+after the abort 5 [1, 2, 3]
+kept
+7
+7
+caught: There is no transaction to abort. 'abort transaction;' must be used inside a transaction { ... } block.
+handled: handled
+11
+returned 20
+23
+223
+12 [1, 2, 3, "inner"]
+inner done 51
+caught: outer fails
+12 [1, 2, 3, "inner"]
+caught: inner fails
+outer sees 60
+61
+outer continues 70
+70
+caught: fail
+caught: The variable $made has not been given a value yet.
+start 70
+callee only
+caught: fail
+70

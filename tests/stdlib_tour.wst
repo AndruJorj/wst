@@ -1,0 +1,15 @@
+# A quick tour of the standard library.
+show "--- math ---";
+show round(2.567, 1), floor(2.9), ceil(2.1), abs(-4), sqrt(144), max(3, 9, 5), min([4, 2, 8]);
+
+show "--- text ---";
+$s = "  Waste Language  ";
+show "[" + trim($s) + "]", uppercase($s), lowercase($s), length(trim($s));
+show replace("a-b-c", "-", "+"), split("x,y,z", ","), join(["x", "y"], " & ");
+show contains("waste", "ast"), slice("waste", 2, 4), find("waste", "s");
+
+show "--- lists ---";
+$nums = [5, 3, 8, 1];
+show sort($nums), reverse($nums), sum($nums), average($nums), range(1, 5);
+
+show "--- system ---";
