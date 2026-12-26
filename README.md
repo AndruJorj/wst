@@ -107,7 +107,7 @@ Try it against the bundled examples:
 
 ## Project status
 
-Current version: **v0.0.7**. See [CHANGELOG.md](CHANGELOG.md) for the full version history.
+Current version: **v0.0.8**. See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ## Testing
 
