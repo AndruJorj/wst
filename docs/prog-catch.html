@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Program: Catch (terminal game) - wst documentation</title><link rel="stylesheet" href="style.css"></head><body><header><a class="brand" href="index.html">wst <span>documentation</span></a><div class="search"><input id="q" type="search" placeholder="Search the documentation" autocomplete="off"><ul id="res"></ul></div></header><div class="wrap"><nav><div class="grp"><a href="g-start.html">Getting Started</a> <small>(22)</small></div><div class="grp"><a href="g-syntax.html">Syntax Elements</a> <small>(11)</small></div><div class="grp"><a href="g-types.html">Data Types</a> <small>(13)</small></div><div class="grp"><a href="g-literals.html">Literals and Escapes</a> <small>(16)</small></div><div class="grp"><a href="g-ops.html">Operators</a> <small>(34)</small></div><div class="grp"><a href="g-stmt.html">Statements</a> <small>(40)</small></div><div class="grp"><a href="g-kw.html">Keywords</a> <small>(15)</small></div><div class="grp"><a href="g-expr.html">Expressions</a> <small>(20)</small></div><div class="grp"><a href="g-func.html">User Functions</a> <small>(19)</small></div><div class="grp"><a href="g-err.html">Error Handling</a> <small>(3)</small></div><div class="grp"><a href="g-files.html">Files and Modules</a> <small>(1)</small></div><div class="grp"><a href="g-gui.html">Windows (GUI)</a> <small>(29)</small></div><div class="grp"><a href="g-tasks.html">Tasks</a> <small>(9)</small></div><div class="grp"><a href="g-term.html">Terminal Functions</a> <small>(15)</small></div><div class="grp"><a href="g-styles.html">Style Words</a> <small>(28)</small></div><div class="grp"><a href="g-keys.html">Key Names</a> <small>(21)</small></div><div class="grp"><a href="g-math.html">Library: Math</a> <small>(26)</small></div><div class="grp"><a href="g-text.html">Library: Text</a> <small>(26)</small></div><div class="grp"><a href="g-list.html">Library: Lists</a> <small>(16)</small></div><div class="grp"><a href="g-dict.html">Library: Dictionaries</a> <small>(4)</small></div><div class="grp"><a href="g-conv.html">Library: Conversion</a> <small>(3)</small></div><div class="grp"><a href="g-fnval.html">Library: Functions as Values</a> <small>(8)</small></div><div class="grp"><a href="g-io.html">Library: Input and Output</a> <small>(13)</small></div><div class="grp"><a href="g-guifn.html">Library: Window Helpers</a> <small>(3)</small></div><div class="grp"><a href="g-taskfn.html">Library: Tasks</a> <small>(7)</small></div><div class="grp"><a href="g-system.html">Library: System</a> <small>(30)</small></div><div class="grp"><a href="g-codec.html">Library: Encoding and Checksums</a> <small>(10)</small></div><div class="grp"><a href="g-fmt.html">Library: Formatting</a> <small>(3)</small></div><div class="grp"><a href="g-internals.html">Source Code</a> <small>(15)</small></div><div class="grp"><a href="g-ref.html">Reference</a> <small>(17)</small></div><details open><summary><a href="g-programs.html">Example Programs</a> <small>(13)</small></summary><ul><li><a href="prog-generator.html">Program: A task as a number generator</a></li><li><a href="prog-bank.html">Program: Bank account</a></li><li class="cur"><a href="prog-catch.html">Program: Catch (terminal game)</a></li><li><a href="prog-case-manager.html">Program: Cyberpunk Case Manager</a></li><li><a href="prog-dead-frequency.html">Program: Dead Frequency</a></li><li><a href="prog-fizzbuzz.html">Program: FizzBuzz</a></li><li><a href="prog-hello.html">Program: Hello World</a></li><li><a href="prog-markdown-observatory.html">Program: Markdown Observatory</a></li><li><a href="prog-multiplication-table.html">Program: Multiplication table</a></li><li><a href="prog-primes.html">Program: Prime numbers</a></li><li><a href="prog-textpipe.html">Program: TEXTPIPE</a></li><li><a href="prog-wastedesk.html">Program: WASTE DESK</a></li><li><a href="prog-wordcount.html">Program: Word count</a></li></ul></details><div class="grp"><a href="all.html">All pages (A-Z)</a></div></nav><main><div class="crumb"><a href="index.html">Documentation</a> &rsaquo; <a href="g-programs.html">Example Programs</a></div>
+<h1>Program: Catch (terminal game)</h1>
+<p class="meta">Since version 0.0.5</p>
+<p class="lead">A game that uses the screen, timing and key functions. It needs a real terminal.</p>
+<h2>Examples</h2><h3>catch.wst</h3><pre class="code"><span class="v">$size</span> = terminal_size();
+<span class="v">$width</span> = <span class="v">$size</span>.width;
+<span class="v">$height</span> = <span class="v">$size</span>.height;
+<span class="v">$basket</span> = floor(<span class="v">$width</span> / <span class="n">2</span>);
+<span class="v">$stars</span> = [];
+<span class="v">$score</span> = <span class="n">0</span>;
+<span class="v">$lives</span> = <span class="n">3</span>;
+<span class="v">$last_fall</span> = milliseconds();
+<span class="v">$last_new</span> = milliseconds();
+
+fullscreen(<span class="k">true</span>);
+
+<span class="k">while</span> <span class="v">$lives</span> &gt; <span class="n">0</span> {
+    <span class="v">$key</span> = get_key(<span class="n">0.03</span>);
+    <span class="k">choose</span> <span class="v">$key</span> {
+        <span class="k">when</span> <span class="s">"left"</span>, <span class="s">"a"</span>   { <span class="v">$basket</span> = max(<span class="n">3</span>, <span class="v">$basket</span> - <span class="n">2</span>); }
+        <span class="k">when</span> <span class="s">"right"</span>, <span class="s">"d"</span>  { <span class="v">$basket</span> = min(<span class="v">$width</span> - <span class="n">2</span>, <span class="v">$basket</span> + <span class="n">2</span>); }
+        <span class="k">when</span> <span class="s">"q"</span>, <span class="s">"escape"</span> { <span class="v">$lives</span> = <span class="n">0</span>; }
+    }
+
+    <span class="k">if</span> milliseconds() - <span class="v">$last_new</span> &gt; <span class="n">900</span> {
+        <span class="k">add</span> { x: random(<span class="n">2</span>, <span class="v">$width</span> - <span class="n">1</span>); y: <span class="n">2</span>; } <span class="k">to</span> <span class="v">$stars</span>;
+        <span class="v">$last_new</span> = milliseconds();
+    }
+
+    <span class="k">if</span> milliseconds() - <span class="v">$last_fall</span> &gt; <span class="n">250</span> {
+        <span class="v">$last_fall</span> = milliseconds();
+        <span class="v">$still_falling</span> = [];
+        <span class="k">for</span> <span class="k">each</span> <span class="v">$s</span> <span class="k">in</span> <span class="v">$stars</span> {
+            <span class="k">increase</span> <span class="v">$s</span>.y;
+            <span class="k">if</span> <span class="v">$s</span>.y &lt; <span class="v">$height</span> - <span class="n">1</span> {
+                <span class="k">add</span> <span class="v">$s</span> <span class="k">to</span> <span class="v">$still_falling</span>;
+            } <span class="k">else</span> <span class="k">if</span> abs(<span class="v">$s</span>.x - <span class="v">$basket</span>) &lt;= <span class="n">2</span> {
+                <span class="k">increase</span> <span class="v">$score</span>;
+            } <span class="k">else</span> {
+                <span class="k">decrease</span> <span class="v">$lives</span>;
+                bell();
+            }
+        }
+        <span class="v">$stars</span> = <span class="v">$still_falling</span>;
+    }
+
+    clear_screen(<span class="s">"on black"</span>);
+    fill_box(<span class="n">1</span>, <span class="v">$height</span>, <span class="v">$width</span>, <span class="n">1</span>, <span class="s">"="</span>, <span class="s">"green"</span>);
+    <span class="k">for</span> <span class="k">each</span> <span class="v">$s</span> <span class="k">in</span> <span class="v">$stars</span> { put(<span class="v">$s</span>.x, <span class="v">$s</span>.y, <span class="s">"*"</span>, <span class="s">"bold bright_yellow"</span>); }
+    put(<span class="v">$basket</span> - <span class="n">2</span>, <span class="v">$height</span> - <span class="n">1</span>, <span class="s">"\\___/"</span>, <span class="s">"bold cyan"</span>);
+    put(<span class="n">2</span>, <span class="n">1</span>, <span class="k">fill</span> <span class="s">" CATCH   score {$score}   lives {$lives}   (q quits) "</span>, <span class="s">"bold white on blue"</span>);
+    draw_screen();
+}
+
+fullscreen(<span class="k">false</span>);
+<span class="k">show</span> <span class="k">fill</span> <span class="s">"Game over! You caught {$score} stars."</span>;</pre>
+<h2>See also</h2><ul><li><a href="fn-fullscreen.html">fullscreen</a> &ndash; Switches to a separate full screen, hides the cursor and turns on instant keys, or undoes all three.</li><li><a href="fn-get_key.html">get_key</a> &ndash; Waits for a key and gives its name.</li><li><a href="fn-draw_screen.html">draw_screen</a> &ndash; Shows the drawing screen on the terminal in one write.</li><li><a href="st-choose.html">choose</a> &ndash; Compares one value with several alternatives and runs the matching block.</li></ul></main></div><footer>wst documentation - version 0.0.5</footer><script src="search-index.js"></script><script src="search.js"></script></body></html>
